@@ -15,7 +15,7 @@ export default function ImpersonationBanner() {
       })
 
       if (!response.ok) {
-        alert("Failed to exit impersonation mode")
+        alert("Gagal keluar dari mode tampilan mahasiswa")
         setLoading(false)
         return
       }
@@ -24,7 +24,7 @@ export default function ImpersonationBanner() {
       router.push("/admin")
     } catch (error) {
       console.error("Exit impersonation failed:", error)
-      alert("Failed to exit impersonation")
+      alert("Gagal keluar dari mode tampilan mahasiswa")
       setLoading(false)
     }
   }
@@ -44,7 +44,7 @@ export default function ImpersonationBanner() {
       }}
     >
       <span style={{ color: "#92400e" }}>
-        🔍 <strong>Impersonation Mode:</strong> You&apos;re viewing as another user.
+        🔍 <strong>Mode tampilan mahasiswa:</strong> Anda sedang melihat sebagai pengguna lain.
       </span>
       <button
         onClick={handleExit}
@@ -67,7 +67,7 @@ export default function ImpersonationBanner() {
           e.currentTarget.style.background = "#fbbf24"
         }}
       >
-        {loading ? "Exiting..." : "Back to Admin"}
+        {loading ? "Keluar…" : "Kembali ke Admin"}
       </button>
     </div>
   )

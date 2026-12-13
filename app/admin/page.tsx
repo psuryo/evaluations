@@ -62,7 +62,7 @@ async function getAdminData() {
 
       return {
         idkuliah: c.idkuliah,
-        matkul: c.matkul ?? "Untitled course",
+        matkul: c.matkul ?? "Mata kuliah tanpa nama",
         tahun: c.tahun ?? "—",
         total: groupMembers.size,
         submitted,
@@ -127,27 +127,27 @@ export default async function AdminPage() {
 
         .ad-user { display: flex; align-items: center; gap: 10px; }
         .ad-avatar { width: 30px; height: 30px; border-radius: 50%; background: #141414; color: #efefef; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .ad-email { font-size: 13px; color: #999; }
+        .ad-email { font-size: 13px; color: #666666; }
 
         .ad-body { max-width: 860px; margin: 0 auto; padding: 48px 40px 80px; }
 
         .ad-title { font-family: 'Sora', system-ui, sans-serif; font-size: 30px; font-weight: 600; color: #111; margin-bottom: 4px; }
-        .ad-subtitle { font-size: 14px; color: #aaa; font-weight: 300; margin-bottom: 36px; }
+        .ad-subtitle { font-size: 14px; color: #6b6b6b; font-weight: 300; margin-bottom: 36px; }
 
         .stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 40px; }
 
         .stat-card { background: #fff; border: 0.5px solid rgba(0,0,0,0.07); border-radius: 12px; padding: 24px 26px 22px; }
-        .stat-label { font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: #bbb; margin-bottom: 14px; }
+        .stat-label { font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: #6b6b6b; margin-bottom: 14px; }
         .stat-value { font-family: 'Sora', system-ui, sans-serif; font-size: 48px; line-height: 1; margin-bottom: 6px; }
         .stat-value.neutral  { color: #111; }
         .stat-value.positive { color: #1f6b45; }
         .stat-value.warning  { color: #a05a00; }
-        .stat-sub { font-size: 13px; color: #bbb; font-weight: 300; }
+        .stat-sub { font-size: 13px; color: #6b6b6b; font-weight: 300; }
         .stat-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: middle; position: relative; top: -1px; }
         .dot-positive { background: #2d8a5e; }
         .dot-warning  { background: #c97d10; }
 
-        .ad-section-title { font-size: 12px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: #bbb; margin-bottom: 14px; }
+        .ad-section-title { font-size: 12px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: #6b6b6b; margin-bottom: 14px; }
 
         .course-list { display: flex; flex-direction: column; gap: 12px; }
 
@@ -157,14 +157,14 @@ export default async function AdminPage() {
         .course-header:hover { background-color: rgba(0,0,0,0.02); }
         .course-info { display: flex; flex-direction: column; gap: 3px; }
         .course-name { font-size: 15px; font-weight: 500; color: #111; }
-        .course-year { font-size: 12px; color: #bbb; font-weight: 300; }
+        .course-year { font-size: 12px; color: #6b6b6b; font-weight: 300; }
 
         .course-stats { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 
         .progress-wrap { display: flex; align-items: center; gap: 8px; }
         .progress-bar { width: 80px; height: 5px; background: #f0f0f0; border-radius: 99px; overflow: hidden; }
         .progress-fill { height: 100%; border-radius: 99px; background: #2d8a5e; }
-        .progress-text { font-size: 12px; color: #999; white-space: nowrap; }
+        .progress-text { font-size: 12px; color: #666666; white-space: nowrap; }
 
         .badge {
           display: inline-flex;
@@ -195,17 +195,17 @@ export default async function AdminPage() {
         .student-row:last-child { border-bottom: none; }
 
         .student-left { display: flex; align-items: center; gap: 10px; }
-        .student-avatar { width: 26px; height: 26px; border-radius: 50%; background: #f0ede8; color: #888; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .student-avatar { width: 26px; height: 26px; border-radius: 50%; background: #f0ede8; color: #636363; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .student-nama { font-size: 13px; font-weight: 500; color: #333; }
-        .student-email { font-size: 12px; color: #bbb; font-weight: 300; }
-        .student-nrp { font-size: 11px; color: #ccc; font-family: monospace; }
+        .student-email { font-size: 12px; color: #6b6b6b; font-weight: 300; }
+        .student-nrp { font-size: 11px; color: #6b6b6b; font-family: monospace; }
 
-        .ad-all-done { text-align: center; padding: 60px 24px; color: #ccc; font-size: 14px; font-weight: 300; }
+        .ad-all-done { text-align: center; padding: 60px 24px; color: #6b6b6b; font-size: 14px; font-weight: 300; }
 
         .ad-logout {
           font-family: 'Sora', system-ui, sans-serif;
           font-size: 13px;
-          color: #999;
+          color: #666666;
           background: none;
           border: 0.5px solid rgba(0,0,0,0.12);
           border-radius: 6px;
@@ -239,7 +239,7 @@ export default async function AdminPage() {
               Kelola Kuliah
             </Link>
             <Link href="/admin/final-grades" className="ad-nav-link">
-              Final Grades
+              Nilai Akhir
             </Link>
             <Link href="/admin/kelompok" className="ad-nav-link">
               Penilaian Kelompok
@@ -274,7 +274,7 @@ export default async function AdminPage() {
               + Buat Kuliah Baru (100%)
             </Link>
           </div>
-          <p className="ad-subtitle">Submission status across all courses, grading criteria, and students.</p>
+          <p className="ad-subtitle">Status pengumpulan evaluasi di semua mata kuliah, kriteria penilaian, dan mahasiswa.</p>
 
           {/* Quick Access Grid */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "12px", marginBottom: "36px" }}>
@@ -282,7 +282,7 @@ export default async function AdminPage() {
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div>
                   <div style={{ fontSize: "15px", fontWeight: "600", color: "#111", marginBottom: "4px" }}>Kelola Kuliah &amp; Kriteria</div>
-                  <div style={{ fontSize: "13px", color: "#888", fontWeight: "300" }}>Buat kuliah baru dengan kriteria &amp; bobot 100%</div>
+                  <div style={{ fontSize: "13px", color: "#636363", fontWeight: "300" }}>Buat kuliah baru dengan kriteria &amp; bobot 100%</div>
                 </div>
                 <Link href="/admin/kuliah" style={{ fontSize: "12px", color: "#fff", background: "#111", border: "none", borderRadius: "6px", padding: "7px 14px", textDecoration: "none", fontWeight: "500", whiteSpace: "nowrap" }}>
                   Kelola →
@@ -293,11 +293,11 @@ export default async function AdminPage() {
             <div style={{ padding: "20px", background: "#fff", borderRadius: "12px", border: "0.5px solid rgba(0,0,0,0.08)" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div>
-                  <div style={{ fontSize: "15px", fontWeight: "600", color: "#111", marginBottom: "4px" }}>Peer Evaluation Tracker</div>
-                  <div style={{ fontSize: "13px", color: "#888", fontWeight: "300" }}>View detailed completion status per group &amp; member</div>
+                  <div style={{ fontSize: "15px", fontWeight: "600", color: "#111", marginBottom: "4px" }}>Pemantau Evaluasi Rekan</div>
+                  <div style={{ fontSize: "13px", color: "#636363", fontWeight: "300" }}>Lihat status kelengkapan per kelompok &amp; anggota</div>
                 </div>
                 <Link href="/admin/evaluations" style={{ fontSize: "12px", color: "#fff", background: "#111", border: "none", borderRadius: "6px", padding: "7px 14px", textDecoration: "none", fontWeight: "500", whiteSpace: "nowrap" }}>
-                  View Tracker →
+                  Buka Pemantau →
                 </Link>
               </div>
             </div>
@@ -307,7 +307,7 @@ export default async function AdminPage() {
           <div style={{ padding: "20px", background: "#fff", borderRadius: "12px", border: "0.5px solid rgba(0,0,0,0.08)", marginBottom: "36px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <div>
               <div style={{ fontSize: "15px", fontWeight: "600", color: "#111", marginBottom: "4px" }}>Penilaian Kelompok</div>
-              <div style={{ fontSize: "13px", color: "#888", fontWeight: "300" }}>Kelompok, kriteria kelompok &amp; individu, nilai total per mahasiswa</div>
+              <div style={{ fontSize: "13px", color: "#636363", fontWeight: "300" }}>Kelompok, kriteria kelompok &amp; individu, nilai total per mahasiswa</div>
             </div>
             <Link href="/admin/kelompok" style={{ fontSize: "12px", color: "#fff", background: "#111", border: "none", borderRadius: "6px", padding: "7px 14px", textDecoration: "none", fontWeight: "500", whiteSpace: "nowrap" }}>
               Buka →
@@ -316,32 +316,32 @@ export default async function AdminPage() {
 
           <div className="stat-grid">
             <div className="stat-card">
-              <p className="stat-label">Total assignments</p>
+              <p className="stat-label">Total penugasan</p>
               <p className="stat-value neutral">{totalAssignments}</p>
-              <p className="stat-sub">student × course pairs</p>
+              <p className="stat-sub">pasangan mahasiswa × mata kuliah</p>
             </div>
             <div className="stat-card">
-              <p className="stat-label">Submitted</p>
+              <p className="stat-label">Terkirim</p>
               <p className="stat-value positive">{totalSubmitted}</p>
               <p className="stat-sub">
                 <span className="stat-dot dot-positive" />
-                evaluations completed
+                evaluasi selesai
               </p>
             </div>
             <div className="stat-card">
-              <p className="stat-label">Not yet submitted</p>
+              <p className="stat-label">Belum dikirim</p>
               <p className="stat-value warning">{totalPending}</p>
               <p className="stat-sub">
                 <span className="stat-dot dot-warning" />
-                evaluations pending
+                evaluasi menunggu
               </p>
             </div>
           </div>
 
-          <p className="ad-section-title">Pending by course</p>
+          <p className="ad-section-title">Menunggu per mata kuliah</p>
 
           {courseData.length === 0 ? (
-            <p className="ad-all-done">No courses found.</p>
+            <p className="ad-all-done">Belum ada mata kuliah.</p>
           ) : (
             <div className="course-list">
               {courseData.map((course) => (

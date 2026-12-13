@@ -664,7 +664,7 @@ export default function GradeMatrixEditor({
         }
 
         .gm-item-name { font-size: 13px; font-weight: 600; color: #111; }
-        .gm-item-nrp { font-size: 11px; color: #888; font-family: monospace; }
+        .gm-item-nrp { font-size: 11px; color: #636363; font-family: monospace; }
         .gm-item-grade {
           font-size: 12px;
           font-weight: 700;
@@ -675,7 +675,7 @@ export default function GradeMatrixEditor({
           border-radius: 4px;
           border: 0.5px solid #a8d8bc;
         }
-        .gm-item-pending { font-size: 11px; color: #aaa; }
+        .gm-item-pending { font-size: 11px; color: #6b6b6b; }
 
         /* Main Single Student Canvas */
         .gm-student-canvas { display: flex; flex-direction: column; gap: 16px; }
@@ -707,7 +707,7 @@ export default function GradeMatrixEditor({
           flex-shrink: 0;
         }
         .gm-hero-name { font-size: 18px; font-weight: 600; color: #111; }
-        .gm-hero-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #888; margin-top: 2px; }
+        .gm-hero-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #636363; margin-top: 2px; }
         .gm-hero-nrp { font-family: monospace; font-weight: 600; color: #444; }
 
         .gm-hero-score-badge {
@@ -717,7 +717,7 @@ export default function GradeMatrixEditor({
           padding: 12px 18px;
           text-align: right;
         }
-        .gm-hero-score-label { font-size: 11px; text-transform: uppercase; color: #888; font-weight: 600; letter-spacing: 0.05em; }
+        .gm-hero-score-label { font-size: 11px; text-transform: uppercase; color: #636363; font-weight: 600; letter-spacing: 0.05em; }
         .gm-hero-score-val { font-size: 26px; font-weight: 700; color: #1f6b45; font-family: monospace; }
 
         /* Criteria Rubric Cards */
@@ -745,7 +745,7 @@ export default function GradeMatrixEditor({
         .gm-crit-badge-num {
           font-size: 11px;
           font-weight: 600;
-          color: #777;
+          color: #5f5f5f;
           background: #f4f3ef;
           padding: 2px 8px;
           border-radius: 4px;
@@ -872,7 +872,7 @@ export default function GradeMatrixEditor({
           font-weight: 600;
           text-transform: uppercase;
           letter-spacing: 0.05em;
-          color: #777;
+          color: #5f5f5f;
           border-bottom: 1px solid rgba(0,0,0,0.08);
           white-space: nowrap;
         }
@@ -892,8 +892,8 @@ export default function GradeMatrixEditor({
         .gm-th-sort-icon {
           display: inline-block;
           margin-left: 4px;
-          font-size: 10px;
-          color: #888;
+          font-size: 11px;
+          color: #636363;
         }
         .gm-td { padding: 10px 14px; border-bottom: 0.5px solid rgba(0,0,0,0.04); vertical-align: middle; }
         .gm-tr:hover { background: #fafaf8; }
@@ -928,7 +928,7 @@ export default function GradeMatrixEditor({
           padding: 4px 6px;
           font-size: 12px;
           cursor: pointer;
-          color: #888;
+          color: #636363;
           transition: all 0.15s;
           display: flex;
           align-items: center;
@@ -957,7 +957,7 @@ export default function GradeMatrixEditor({
         .gm-badge-grade.high { background: #f0faf5; color: #1f6b45; border: 0.5px solid #a8d8bc; }
         .gm-badge-grade.mid  { background: #fdf8ee; color: #8a6200; border: 0.5px solid #e8d08a; }
         .gm-badge-grade.low  { background: #fff1f1; color: #b02020; border: 0.5px solid #f8b4b4; }
-        .gm-badge-grade.none { color: #ccc; font-weight: 400; }
+        .gm-badge-grade.none { color: #6b6b6b; font-weight: 400; }
 
         .gm-toast { padding: 12px 18px; border-radius: 8px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
         .gm-toast.success { background: #f0faf5; color: #1f6b45; border: 0.5px solid #a8d8bc; }
@@ -1085,7 +1085,7 @@ export default function GradeMatrixEditor({
           letter-spacing: -0.01em;
         }
         .gm-floating-key-pill {
-          font-size: 10px;
+          font-size: 11px;
           text-transform: uppercase;
           background: #fef3c7;
           color: #92400e;
@@ -1342,7 +1342,7 @@ export default function GradeMatrixEditor({
             <p style={{ fontSize: "16px", fontWeight: 600, color: "#111", marginBottom: "6px" }}>
               Belum Ada Mahasiswa di Mata Kuliah Ini
             </p>
-            <p style={{ fontSize: "13px", color: "#888", marginBottom: "20px" }}>
+            <p style={{ fontSize: "13px", color: "#636363", marginBottom: "20px" }}>
               Daftarkan mahasiswa terlebih dahulu atau langsung import daftar mahasiswa &amp; nilainya dari file Excel.
             </p>
             <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
@@ -1417,7 +1417,7 @@ export default function GradeMatrixEditor({
                 <div style={{ fontSize: "13px", fontWeight: 600, color: "#111", marginBottom: "4px" }}>
                   Daftar Mahasiswa ({students.length})
                 </div>
-                <div style={{ fontSize: "11px", color: "#888" }}>
+                <div style={{ fontSize: "11px", color: "#636363" }}>
                   Klik nama untuk beralih mahasiswa
                 </div>
               </div>
@@ -1496,9 +1496,9 @@ export default function GradeMatrixEditor({
                       <div className="gm-hero-score-label">Total Nilai Akhir</div>
                       <div className="gm-hero-score-val">
                         {finalScore !== null ? finalScore.toFixed(2) : "0.00"}
-                        <span style={{ fontSize: "14px", fontWeight: 500, color: "#888" }}> / 100</span>
+                        <span style={{ fontSize: "14px", fontWeight: 500, color: "#636363" }}> / 100</span>
                       </div>
-                      <div style={{ fontSize: "11px", color: "#777", marginTop: "2px" }}>
+                      <div style={{ fontSize: "11px", color: "#5f5f5f", marginTop: "2px" }}>
                         {filledCount === criteriaList.length ? "✓ Semua kriteria dinilai" : `${filledCount}/${criteriaList.length} kriteria terisi`}
                       </div>
                     </div>
@@ -1531,7 +1531,7 @@ export default function GradeMatrixEditor({
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "6px" }}>
                           <label
                             htmlFor={`comment-${item?.idnilai ?? idx}`}
-                            style={{ fontSize: "11px", fontWeight: 600, color: "#777", textTransform: "uppercase", letterSpacing: "0.04em" }}
+                            style={{ fontSize: "11px", fontWeight: 600, color: "#5f5f5f", textTransform: "uppercase", letterSpacing: "0.04em" }}
                           >
                             Deskripsi Rubrik / Komentar Penilaian:
                           </label>
@@ -1565,7 +1565,7 @@ export default function GradeMatrixEditor({
                             onChange={(e) => handleCommentChange(item.idnilai, e.target.value)}
                           />
                         ) : (
-                          <p style={{ fontSize: "13px", color: "#888" }}>{crit.kriteria || "Tidak ada deskripsi."}</p>
+                          <p style={{ fontSize: "13px", color: "#636363" }}>{crit.kriteria || "Tidak ada deskripsi."}</p>
                         )}
                       </div>
 
@@ -1573,7 +1573,7 @@ export default function GradeMatrixEditor({
                       <div className="gm-crit-input-row">
                         {/* Quick Preset Buttons */}
                         <div className="gm-crit-presets">
-                          <span style={{ fontSize: "11px", color: "#888", marginRight: "4px" }}>Preset Nilai:</span>
+                          <span style={{ fontSize: "11px", color: "#636363", marginRight: "4px" }}>Preset Nilai:</span>
                           <button
                             type="button"
                             className="gm-crit-preset-btn"
@@ -1630,9 +1630,9 @@ export default function GradeMatrixEditor({
                               onChange={(e) => handleGradeChange(item.idnilai, crit.bobot, e.target.value)}
                             />
                           ) : (
-                            <span style={{ color: "#ccc" }}>—</span>
+                            <span style={{ color: "#6b6b6b" }}>—</span>
                           )}
-                          <span style={{ fontSize: "13px", fontWeight: 600, color: "#777" }}>
+                          <span style={{ fontSize: "13px", fontWeight: 600, color: "#5f5f5f" }}>
                             / {crit.bobot} Poin
                           </span>
                         </div>
@@ -1801,7 +1801,7 @@ export default function GradeMatrixEditor({
                             : "⇅"}
                         </span>
                       </div>
-                      <div style={{ fontSize: "10px", color: "#888", fontWeight: 500 }}>
+                      <div style={{ fontSize: "11px", color: "#636363", fontWeight: 500 }}>
                         Max: {crit.bobot} poin
                       </div>
                     </th>
@@ -1822,7 +1822,7 @@ export default function GradeMatrixEditor({
                           : "⇅"}
                       </span>
                     </div>
-                    <div style={{ fontSize: "10px", color: "#888", fontWeight: 500 }}>
+                    <div style={{ fontSize: "11px", color: "#636363", fontWeight: 500 }}>
                       (Jumlah / 100)
                     </div>
                   </th>
@@ -1843,7 +1843,7 @@ export default function GradeMatrixEditor({
 
                   return (
                     <tr key={st.nrp} className="gm-tr">
-                      <td className="gm-td" style={{ color: "#999", fontWeight: 600 }}>
+                      <td className="gm-td" style={{ color: "#666666", fontWeight: 600 }}>
                         {sIdx + 1}
                       </td>
                       <td className="gm-td" style={{ fontFamily: "monospace", fontWeight: 600, color: "#111" }}>
@@ -1851,7 +1851,7 @@ export default function GradeMatrixEditor({
                       </td>
                       <td className="gm-td">
                         <div style={{ fontWeight: 500, color: "#222" }}>{st.nama}</div>
-                        <div style={{ fontSize: "11px", color: "#aaa" }}>{st.email}</div>
+                        <div style={{ fontSize: "11px", color: "#6b6b6b" }}>{st.email}</div>
                       </td>
 
                       {criteriaList.map((crit, cIdx) => {
@@ -1894,7 +1894,7 @@ export default function GradeMatrixEditor({
                                 </button>
                               </div>
                             ) : (
-                              <span style={{ color: "#ccc" }}>—</span>
+                              <span style={{ color: "#6b6b6b" }}>—</span>
                             )}
                           </td>
                         )
@@ -1941,7 +1941,7 @@ export default function GradeMatrixEditor({
               </p>
 
               <div style={{ marginBottom: "12px" }}>
-                <div style={{ fontSize: "11px", color: "#888", marginBottom: "4px", textTransform: "uppercase" }}>
+                <div style={{ fontSize: "11px", color: "#636363", marginBottom: "4px", textTransform: "uppercase" }}>
                   Rubrik Default:
                 </div>
                 <div style={{ fontSize: "12px", color: "#555", background: "#fafaf8", padding: "8px 10px", borderRadius: "6px", border: "0.5px solid rgba(0,0,0,0.06)" }}>
@@ -2019,7 +2019,7 @@ export default function GradeMatrixEditor({
               <h2 style={{ fontSize: "18px", fontWeight: 600, color: "#111", marginBottom: "6px" }}>
                 👥 Daftarkan Mahasiswa ke {matkul}
               </h2>
-              <p style={{ fontSize: "13px", color: "#777", marginBottom: "16px" }}>
+              <p style={{ fontSize: "13px", color: "#5f5f5f", marginBottom: "16px" }}>
                 Masukkan daftar NRP mahasiswa yang mengambil mata kuliah ini (pisahkan dengan koma atau baris baru).
               </p>
 

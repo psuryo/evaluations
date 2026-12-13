@@ -367,7 +367,7 @@ export default function CourseForm({ initialData, isEditing = false }: CourseFor
 
         .cf-card-subtitle {
           font-size: 13px;
-          color: #888;
+          color: #636363;
           font-weight: 300;
           margin-top: 2px;
         }
@@ -447,7 +447,7 @@ export default function CourseForm({ initialData, isEditing = false }: CourseFor
           font-weight: 600;
           letter-spacing: 0.05em;
           text-transform: uppercase;
-          color: #888;
+          color: #636363;
           text-align: left;
           padding: 10px 12px;
           border-bottom: 1px solid rgba(0,0,0,0.08);
@@ -465,7 +465,7 @@ export default function CourseForm({ initialData, isEditing = false }: CourseFor
         .cf-row-num {
           font-size: 12px;
           font-weight: 600;
-          color: #888;
+          color: #636363;
           width: 28px;
           text-align: center;
           display: inline-block;
@@ -474,7 +474,7 @@ export default function CourseForm({ initialData, isEditing = false }: CourseFor
         .cf-btn-icon {
           background: none;
           border: none;
-          color: #888;
+          color: #636363;
           cursor: pointer;
           padding: 6px;
           border-radius: 6px;
@@ -1032,7 +1032,7 @@ export default function CourseForm({ initialData, isEditing = false }: CourseFor
                   value={pastedNrps}
                   onChange={(e) => setPastedNrps(e.target.value)}
                 />
-                <span style={{ fontSize: "11px", color: "#888" }}>
+                <span style={{ fontSize: "11px", color: "#636363" }}>
                   {pastedNrps.trim()
                     ? `${pastedNrps.split(/[\n,;]+/).filter((s) => s.trim()).length} NRP terdeteksi`
                     : "0 NRP"}
@@ -1069,7 +1069,7 @@ export default function CourseForm({ initialData, isEditing = false }: CourseFor
                 </div>
 
                 {loadingStudents ? (
-                  <p style={{ fontSize: "13px", color: "#888", padding: "12px 0" }}>
+                  <p style={{ fontSize: "13px", color: "#636363", padding: "12px 0" }}>
                     Memuat daftar mahasiswa...
                   </p>
                 ) : (
@@ -1083,7 +1083,7 @@ export default function CourseForm({ initialData, isEditing = false }: CourseFor
                     }}
                   >
                     {filteredStudents.length === 0 ? (
-                      <p style={{ fontSize: "12px", color: "#999", padding: "10px" }}>
+                      <p style={{ fontSize: "12px", color: "#666666", padding: "10px" }}>
                         Tidak ada mahasiswa yang cocok.
                       </p>
                     ) : (
@@ -1227,7 +1227,7 @@ export default function CourseForm({ initialData, isEditing = false }: CourseFor
             <div className="cf-form-group">
               <label className="cf-label" htmlFor="kunciJawaban">
                 Isi Kunci Jawaban (Markdown .md)
-                <span style={{ fontWeight: 400, color: "#888", marginLeft: "6px" }}>
+                <span style={{ fontWeight: 400, color: "#636363", marginLeft: "6px" }}>
                   — Dukungan format: # Judul, **tebal**, *miring*, `kode`, tabel | ... |, dan daftar nomor/poin
                 </span>
               </label>
@@ -1249,7 +1249,7 @@ export default function CourseForm({ initialData, isEditing = false }: CourseFor
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={handleDropFile}
               />
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "6px", fontSize: "12px", color: "#888" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "6px", fontSize: "12px", color: "#636363" }}>
                 <span>
                   💡 <em>Bisa ketik langsung, klik &ldquo;Upload File .md&rdquo;, atau seret (drag-and-drop) file .md ke sini.</em>
                 </span>
@@ -1286,7 +1286,7 @@ export default function CourseForm({ initialData, isEditing = false }: CourseFor
               {kunciJawaban.trim() ? (
                 <MarkdownViewer content={kunciJawaban} />
               ) : (
-                <p style={{ color: "#999", fontStyle: "italic", textAlign: "center", padding: "40px 0" }}>
+                <p style={{ color: "#666666", fontStyle: "italic", textAlign: "center", padding: "40px 0" }}>
                   Belum ada isi kunci jawaban. Beralih ke tab <strong>Editor .md</strong> untuk menulis atau menempel Markdown.
                 </p>
               )}

@@ -107,9 +107,9 @@ export default async function EvaluateIndexPage() {
   if (!student) {
     return (
       <div style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "system-ui", background: "#f5f4f0" }}>
-        <p style={{ fontSize: 14, color: "#aaa", textAlign: "center" }}>
-          No student record found for <strong style={{ color: "#555" }}>{session.user.email}</strong>.<br />
-          <span style={{ fontSize: 12 }}>Contact your administrator.</span>
+        <p style={{ fontSize: 14, color: "#6b6b6b", textAlign: "center" }}>
+          Data mahasiswa untuk <strong style={{ color: "#555" }}>{session.user.email}</strong> tidak ditemukan.<br />
+          <span style={{ fontSize: 13 }}>Hubungi dosen pengampu agar email Anda didaftarkan.</span>
         </p>
       </div>
     )
@@ -141,11 +141,11 @@ export default async function EvaluateIndexPage() {
         .ev-wordmark { font-family: 'Sora', system-ui, sans-serif; font-size: 19px; color: #111; letter-spacing: -0.3px; text-decoration: none; }
         .ev-user { display: flex; align-items: center; gap: 10px; }
         .ev-avatar { width: 30px; height: 30px; border-radius: 50%; background: #141414; color: #efefef; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; }
-        .ev-email { font-size: 13px; color: #999; }
+        .ev-email { font-size: 13px; color: #666666; }
 
         .ev-body { max-width: 640px; margin: 0 auto; padding: 48px 40px 80px; }
         .ev-heading { font-family: 'Sora', system-ui, sans-serif; font-size: 30px; font-weight: 600; color: #111; margin-bottom: 4px; }
-        .ev-sub { font-size: 14px; color: #aaa; font-weight: 300; margin-bottom: 36px; line-height: 1.5; }
+        .ev-sub { font-size: 14px; color: #6b6b6b; font-weight: 300; margin-bottom: 36px; line-height: 1.5; }
 
         .ev-list { display: flex; flex-direction: column; gap: 10px; }
 
@@ -167,13 +167,13 @@ export default async function EvaluateIndexPage() {
 
         .ev-course-left { display: flex; flex-direction: column; gap: 3px; }
         .ev-course-name { font-size: 15px; font-weight: 500; color: #111; }
-        .ev-course-year { font-size: 12px; color: #bbb; font-weight: 300; }
+        .ev-course-year { font-size: 12px; color: #6b6b6b; font-weight: 300; }
 
         .ev-badge {
           display: inline-flex;
           align-items: center;
           gap: 5px;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 500;
           padding: 4px 10px;
           border-radius: 20px;
@@ -198,12 +198,12 @@ export default async function EvaluateIndexPage() {
         .ev-badge-pending .ev-badge-dot { background: #c97d10; }
         .ev-badge-done    .ev-badge-dot { background: #2d8a5e; }
 
-        .ev-arrow { font-size: 16px; color: #ccc; margin-left: 4px; }
+        .ev-arrow { font-size: 16px; color: #6b6b6b; margin-left: 4px; }
 
         .ev-logout {
           font-family: 'Sora', system-ui, sans-serif;
           font-size: 13px;
-          color: #999;
+          color: #666666;
           background: none;
           border: 0.5px solid rgba(0,0,0,0.12);
           border-radius: 6px;
@@ -216,7 +216,7 @@ export default async function EvaluateIndexPage() {
         .ev-empty {
           text-align: center;
           padding: 60px 24px;
-          color: #ccc;
+          color: #6b6b6b;
           font-size: 14px;
           font-weight: 300;
         }
@@ -239,13 +239,13 @@ export default async function EvaluateIndexPage() {
         </header>
 
         <div className="ev-body">
-          <h1 className="ev-heading">Peer evaluation</h1>
+          <h1 className="ev-heading">Evaluasi rekan kelompok</h1>
           <p className="ev-sub">
-            Select a course to evaluate your group members. Each course is independent — you can submit once per course.
+            Pilih mata kuliah untuk menilai anggota kelompok Anda. Setiap mata kuliah dinilai terpisah — kirim satu evaluasi per mata kuliah.
           </p>
 
           {courses.length === 0 ? (
-            <p className="ev-empty">No courses assigned yet.</p>
+            <p className="ev-empty">Anda belum terdaftar di kelompok mata kuliah mana pun.</p>
           ) : (
             <div className="ev-list">
               {courses.map((course) => (
@@ -255,20 +255,20 @@ export default async function EvaluateIndexPage() {
                   className={`ev-course-card${course.submitted ? " done" : ""}`}
                 >
                   <div className="ev-course-left">
-                    <span className="ev-course-name">{course.matkul ?? "Untitled course"}</span>
+                    <span className="ev-course-name">{course.matkul ?? "Mata kuliah tanpa nama"}</span>
                     <span className="ev-course-year">{course.tahun ?? "—"}</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     {course.submitted ? (
                       <span className="ev-badge ev-badge-done">
                         <span className="ev-badge-dot" />
-                        Submitted
+                        Terkirim
                       </span>
                     ) : (
                       <>
                         <span className="ev-badge ev-badge-pending">
                           <span className="ev-badge-dot" />
-                          Pending
+                          Belum diisi
                         </span>
                         <span className="ev-arrow">→</span>
                       </>

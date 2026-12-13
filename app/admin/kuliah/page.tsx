@@ -149,7 +149,7 @@ export default async function KuliahAdminPage() {
 
         .km-user { display: flex; align-items: center; gap: 10px; }
         .km-avatar { width: 30px; height: 30px; border-radius: 50%; background: #141414; color: #efefef; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .km-email { font-size: 13px; color: #999; }
+        .km-email { font-size: 13px; color: #666666; }
 
         .km-body { max-width: 1060px; margin: 0 auto; padding: 40px 40px 80px; }
 
@@ -162,7 +162,7 @@ export default async function KuliahAdminPage() {
           flex-wrap: wrap;
         }
         .km-title { font-size: 28px; font-weight: 600; color: #111; margin-bottom: 4px; line-height: 1.2; }
-        .km-subtitle { font-size: 14px; color: #888; font-weight: 300; }
+        .km-subtitle { font-size: 14px; color: #636363; font-weight: 300; }
 
         .km-btn-new {
           font-family: inherit;
@@ -199,7 +199,7 @@ export default async function KuliahAdminPage() {
           font-weight: 500;
           letter-spacing: 0.07em;
           text-transform: uppercase;
-          color: #999;
+          color: #666666;
           margin-bottom: 8px;
         }
         .km-stat-val {
@@ -209,12 +209,12 @@ export default async function KuliahAdminPage() {
           line-height: 1;
           margin-bottom: 4px;
         }
-        .km-stat-sub { font-size: 12px; color: #aaa; font-weight: 300; }
+        .km-stat-sub { font-size: 12px; color: #6b6b6b; font-weight: 300; }
 
         .km-logout {
           font-family: 'Sora', system-ui, sans-serif;
           font-size: 13px;
-          color: #999;
+          color: #666666;
           background: none;
           border: 0.5px solid rgba(0,0,0,0.12);
           border-radius: 6px;
@@ -247,7 +247,7 @@ export default async function KuliahAdminPage() {
               Kelola Kuliah
             </Link>
             <Link href="/admin/final-grades" className="km-nav-link">
-              Final Grades
+              Nilai Akhir
             </Link>
           </nav>
           <div className="km-user">
@@ -262,7 +262,7 @@ export default async function KuliahAdminPage() {
             <div>
               <h1 className="km-title">Modul Dosen: Kelola Mata Kuliah</h1>
               <p className="km-subtitle">
-                Buat dan kelola mata kuliah secara terpisah dari input nilai dan final grades.
+                Buat dan kelola mata kuliah secara terpisah dari input nilai dan nilai akhir.
               </p>
             </div>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>

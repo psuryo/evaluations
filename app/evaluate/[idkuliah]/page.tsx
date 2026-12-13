@@ -119,17 +119,17 @@ export default async function EvaluateCourse({
           position: sticky; top: 0; z-index: 10;
         }
         .ev-topbar-left { display: flex; align-items: center; gap: 12px; }
-        .ev-back { font-size: 13px; color: #bbb; text-decoration: none; transition: color 0.15s; }
+        .ev-back { font-size: 13px; color: #6b6b6b; text-decoration: none; transition: color 0.15s; }
         .ev-back:hover { color: #555; }
         .ev-divider { font-size: 13px; color: #ddd; }
         .ev-wordmark { font-family: 'Sora', system-ui, sans-serif; font-size: 19px; color: #111; letter-spacing: -0.3px; text-decoration: none; }
         .ev-user { display: flex; align-items: center; gap: 10px; }
         .ev-avatar { width: 30px; height: 30px; border-radius: 50%; background: #141414; color: #efefef; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; }
-        .ev-email { font-size: 13px; color: #999; }
+        .ev-email { font-size: 13px; color: #666666; }
         .ev-logout {
           font-family: 'Sora', system-ui, sans-serif;
           font-size: 13px;
-          color: #999;
+          color: #666666;
           background: none;
           border: 0.5px solid rgba(0,0,0,0.12);
           border-radius: 6px;
@@ -144,11 +144,11 @@ export default async function EvaluateCourse({
         .ev-course-tag {
           display: inline-flex;
           align-items: center;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 500;
           letter-spacing: 0.06em;
           text-transform: uppercase;
-          color: #aaa;
+          color: #6b6b6b;
           background: #fff;
           border: 0.5px solid rgba(0,0,0,0.08);
           border-radius: 20px;
@@ -157,7 +157,7 @@ export default async function EvaluateCourse({
         }
         .ev-heading { font-family: 'Sora', system-ui, sans-serif; font-size: 30px; font-weight: 600; color: #111; margin-bottom: 4px; }
         .ev-sub { font-size: 14px; color: #6B7280; font-weight: 300; margin-bottom: 36px; line-height: 1.5; text-align: justify; }
-        .ev-sub strong { font-weight: 500; color: #777; }
+        .ev-sub strong { font-weight: 500; color: #5f5f5f; }
 
         .ev-no-group {
           background: #fff;
@@ -165,7 +165,7 @@ export default async function EvaluateCourse({
           border-radius: 12px;
           padding: 32px 24px;
           text-align: center;
-          color: #aaa;
+          color: #6b6b6b;
           font-size: 14px;
           font-weight: 300;
           line-height: 1.6;
@@ -181,7 +181,7 @@ export default async function EvaluateCourse({
       <div className="ev-root">
         <header className="ev-topbar">
           <div className="ev-topbar-left">
-            <Link href="/evaluate" className="ev-back">← All courses</Link>
+            <Link href="/evaluate" className="ev-back">← Semua mata kuliah</Link>
             <span className="ev-divider">/</span>
             <Link href="/dashboard" className="ev-wordmark">evaluations</Link>
           </div>
@@ -194,15 +194,15 @@ export default async function EvaluateCourse({
 
         <div className="ev-body">
           <span className="ev-course-tag">{data.course.tahun ?? "—"}</span>
-          <h1 className="ev-heading">{data.course.matkul ?? "Untitled course"}</h1>
+          <h1 className="ev-heading">{data.course.matkul ?? "Mata kuliah tanpa nama"}</h1>
           <p className="ev-sub">
             Bagikan <strong>100 poin</strong> di antara anggota kelompok Anda berdasarkan kontribusi mereka terhadap proyek. Pertimbangkan setiap aspek penilaian dengan cermat.
           </p>
 
           {data.noGroup ? (
             <div className="ev-no-group">
-              You are not assigned to a group for this course yet.<br />
-              Contact your administrator.
+              Anda belum dimasukkan ke kelompok untuk mata kuliah ini.<br />
+              Hubungi dosen pengampu.
             </div>
           ) : (
             <EvaluationForm

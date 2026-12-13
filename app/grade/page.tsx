@@ -152,7 +152,7 @@ export default async function GradePage({
       where: { email: session.user.email },
       select: { nrp: true },
     })
-    if (!student) redirect("/dashboard")
+    if (!student) redirect("/dashboard?notice=not-registered")
     nrp = student.nrp
 
     // Block access until all evaluations are submitted
@@ -171,7 +171,7 @@ export default async function GradePage({
       where: { nrp, idkuliah: { in: requiresEvalIds } },
     })
 
-    if (submittedCount < requiresEvalIds.length) redirect("/dashboard")
+    if (submittedCount < requiresEvalIds.length) redirect("/dashboard?notice=grades-locked")
   }
 
   // Fetch viewing student info
@@ -218,12 +218,12 @@ export default async function GradePage({
         .gr-wordmark { font-family: 'Sora', system-ui, sans-serif; font-size: 19px; color: #111; letter-spacing: -0.3px; text-decoration: none; }
         .gr-user { display: flex; align-items: center; gap: 10px; }
         .gr-avatar { width: 30px; height: 30px; border-radius: 50%; background: #141414; color: #efefef; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .gr-email { font-size: 13px; color: #999; }
+        .gr-email { font-size: 13px; color: #666666; }
 
         .gr-body { max-width: 860px; margin: 0 auto; padding: 48px 40px 80px; }
 
         .gr-title { font-size: 30px; font-weight: 600; color: #111; margin-bottom: 4px; }
-        .gr-subtitle { font-size: 14px; color: #aaa; font-weight: 300; margin-bottom: 32px; }
+        .gr-subtitle { font-size: 14px; color: #6b6b6b; font-weight: 300; margin-bottom: 32px; }
 
         .gr-collapsible-wrapper { display: flex; flex-direction: column; gap: 14px; }
 
@@ -235,11 +235,11 @@ export default async function GradePage({
         }
 
         .gr-section-label {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 500;
           letter-spacing: 0.07em;
           text-transform: uppercase;
-          color: #999;
+          color: #666666;
         }
 
         .gr-toggle-all-btn {
@@ -308,16 +308,16 @@ export default async function GradePage({
         .gr-subject-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .gr-subject-name { font-size: 15px; font-weight: 600; color: #111; }
         .gr-subject-year {
-          font-size: 11px;
-          color: #777;
+          font-size: 12px;
+          color: #5f5f5f;
           background: #f0ede8;
           border-radius: 4px;
           padding: 2px 7px;
           font-weight: 500;
           letter-spacing: 0.02em;
         }
-        .gr-subject-meta { font-size: 12px; color: #999; font-weight: 300; }
-        .gr-subject-count { font-size: 12px; color: #888; font-weight: 500; }
+        .gr-subject-meta { font-size: 12px; color: #666666; font-weight: 300; }
+        .gr-subject-count { font-size: 12px; color: #636363; font-weight: 500; }
 
         .gr-subject-header-right {
           display: flex;
@@ -373,9 +373,9 @@ export default async function GradePage({
           border-bottom: 0.5px solid rgba(0,0,0,0.04);
         }
         .gr-student-left { display: flex; align-items: center; gap: 10px; }
-        .gr-student-avatar { width: 26px; height: 26px; border-radius: 50%; background: #e8e5df; color: #666; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .gr-student-avatar { width: 26px; height: 26px; border-radius: 50%; background: #e8e5df; color: #666; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .gr-student-nama { font-size: 13px; font-weight: 500; color: #333; }
-        .gr-student-nrp { font-size: 11px; color: #aaa; font-family: monospace; }
+        .gr-student-nrp { font-size: 12px; color: #6b6b6b; font-family: monospace; }
 
         .gr-final-badge {
           font-size: 12px;
@@ -389,7 +389,7 @@ export default async function GradePage({
         }
         .gr-final-na {
           font-size: 12px;
-          color: #aaa;
+          color: #6b6b6b;
           background: #f5f5f3;
           border: 0.5px solid rgba(0,0,0,0.06);
           border-radius: 20px;
@@ -397,7 +397,7 @@ export default async function GradePage({
           white-space: nowrap;
         }
         .gr-publish-badge {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 600;
           padding: 2px 8px;
           border-radius: 6px;
@@ -439,18 +439,18 @@ export default async function GradePage({
         }
         .gr-unpublished-text {
           font-size: 13px;
-          color: #777;
+          color: #5f5f5f;
           max-width: 480px;
           line-height: 1.5;
         }
 
         .gr-criteria-table { width: 100%; border-collapse: collapse; }
         .gr-criteria-table th {
-          font-size: 10px;
+          font-size: 12px;
           font-weight: 500;
           letter-spacing: 0.06em;
           text-transform: uppercase;
-          color: #999;
+          color: #666666;
           text-align: left;
           padding: 10px 18px;
           background: #fdfdfc;
@@ -469,7 +469,7 @@ export default async function GradePage({
         .gr-td-num {
           font-size: 12px;
           font-weight: 600;
-          color: #888;
+          color: #636363;
           text-align: center;
           width: 36px;
         }
@@ -489,22 +489,22 @@ export default async function GradePage({
         .gr-grade-mid  { background: #fdf8ee; color: #8a6200; }
         .gr-grade-low  { background: #fff1f1; color: #b02020; }
 
-        .gr-bobot { font-size: 11px; color: #999; }
+        .gr-bobot { font-size: 12px; color: #666666; }
 
         .gr-student-empty, .gr-criteria-empty {
           padding: 24px;
           text-align: center;
-          color: #aaa;
+          color: #6b6b6b;
           font-size: 13px;
           font-weight: 300;
         }
 
-        .gr-empty { text-align: center; padding: 72px 24px; color: #aaa; font-size: 14px; font-weight: 300; }
+        .gr-empty { text-align: center; padding: 72px 24px; color: #6b6b6b; font-size: 14px; font-weight: 300; }
 
         .gr-logout {
           font-family: 'Sora', system-ui, sans-serif;
           font-size: 13px;
-          color: #999;
+          color: #666666;
           background: none;
           border: 0.5px solid rgba(0,0,0,0.12);
           border-radius: 6px;
@@ -560,26 +560,26 @@ export default async function GradePage({
         </header>
 
         <main className="gr-body">
-          <h1 className="gr-title">Grades</h1>
+          <h1 className="gr-title">Nilai</h1>
           <p className="gr-subtitle">
             {isImpersonating || viewingAs
-              ? `Viewing as student`
+              ? "Tampilan sebagai mahasiswa"
               : isAdmin
-              ? "All student grades by subject"
-              : "Your grades by subject"}
+              ? "Nilai seluruh mahasiswa per mata kuliah"
+              : "Nilai Anda per mata kuliah"}
           </p>
 
           {(isImpersonating || viewingAs) && (
             <div className="gr-impersonate-banner">
               <span>
-                Viewing grades for{" "}
+                Melihat nilai milik{" "}
                 <strong>{viewingStudent?.nama ?? viewingAs ?? "user"}</strong>{" "}
                 <span style={{ opacity: 0.6, fontFamily: "monospace", fontSize: "12px" }}>({viewingStudent?.nrp})</span>
               </span>
               {isImpersonating ? (
                 <ImpersonationBackButton />
               ) : (
-                <Link href="/admin" className="gr-back-link">← Back to admin</Link>
+                <Link href="/admin" className="gr-back-link">← Kembali ke admin</Link>
               )}
             </div>
           )}

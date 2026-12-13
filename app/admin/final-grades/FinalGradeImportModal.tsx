@@ -116,7 +116,7 @@ export default function FinalGradeImportModal({
       })
       const json = await res.json()
       if (!res.ok) {
-        setErrorMsg(json.error ?? "Gagal mengimpor final grades")
+        setErrorMsg(json.error ?? "Gagal mengimpor nilai akhir")
         setSaving(false)
         return
       }
@@ -140,7 +140,7 @@ export default function FinalGradeImportModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="fg-modal-header">
-          <h3 className="fg-modal-title">Import Nilai Final Grades (Excel)</h3>
+          <h3 className="fg-modal-title">Impor Nilai Akhir (Excel)</h3>
           <button
             type="button"
             className="fg-modal-close"
@@ -261,7 +261,7 @@ export default function FinalGradeImportModal({
                 ? `File terpilih: ${summary.fileName}`
                 : "Klik atau seret file .xlsx / .xls / .csv ke sini"}
           </div>
-          <div style={{ fontSize: 12, color: "#888", marginTop: 4 }}>
+          <div style={{ fontSize: 12, color: "#636363", marginTop: 4 }}>
             Kolom: NRP, Nama Mahasiswa, Tugas UTS, UTS, Tugas UAS, UAS, Final Grade (Opsional)
           </div>
         </div>

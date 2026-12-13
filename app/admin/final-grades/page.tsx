@@ -172,12 +172,12 @@ export default async function FinalGradesPage() {
 
         .fg-user { display: flex; align-items: center; gap: 10px; }
         .fg-avatar { width: 30px; height: 30px; border-radius: 50%; background: #141414; color: #efefef; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .fg-email { font-size: 13px; color: #999; }
+        .fg-email { font-size: 13px; color: #666666; }
 
         .fg-logout {
           font-family: 'Sora', system-ui, sans-serif;
           font-size: 13px;
-          color: #999;
+          color: #666666;
           background: none;
           border: 0.5px solid rgba(0,0,0,0.12);
           border-radius: 6px;
@@ -196,7 +196,7 @@ export default async function FinalGradesPage() {
           flex-wrap: wrap;
         }
         .fg-title { font-size: 28px; font-weight: 600; color: #111; margin-bottom: 4px; line-height: 1.2; }
-        .fg-subtitle { font-size: 14px; color: #888; font-weight: 300; }
+        .fg-subtitle { font-size: 14px; color: #636363; font-weight: 300; }
 
         .fg-filters {
           display: flex;
@@ -217,7 +217,7 @@ export default async function FinalGradesPage() {
           font-weight: 500;
           letter-spacing: 0.06em;
           text-transform: uppercase;
-          color: #999;
+          color: #666666;
         }
         .fg-select, .fg-input {
           font-family: 'Sora', system-ui, sans-serif;
@@ -265,12 +265,12 @@ export default async function FinalGradesPage() {
           font-weight: 500;
           letter-spacing: 0.07em;
           text-transform: uppercase;
-          color: #999;
+          color: #666666;
           margin-bottom: 8px;
         }
         .fg-stat-val { font-size: 32px; font-weight: 600; color: #111; line-height: 1; margin-bottom: 4px; }
         .fg-val-green { color: #1f6b45; }
-        .fg-stat-sub { font-size: 12px; color: #aaa; font-weight: 300; }
+        .fg-stat-sub { font-size: 12px; color: #6b6b6b; font-weight: 300; }
 
         .fg-course-list { display: flex; flex-direction: column; gap: 20px; }
         .fg-course-card {
@@ -307,7 +307,7 @@ export default async function FinalGradesPage() {
         .fg-status-pill.published { background: #f0faf5; color: #1f6b45; border: 0.5px solid #a8d8bc; }
         .fg-status-pill.draft { background: #fdf8ee; color: #8a6200; border: 0.5px solid #e8d08a; }
 
-        .fg-course-weights { font-size: 12px; color: #999; font-weight: 300; }
+        .fg-course-weights { font-size: 12px; color: #666666; font-weight: 300; }
         .fg-student-count { font-size: 12px; font-weight: 500; color: #666; white-space: nowrap; }
 
         .fg-table-wrap { overflow-x: auto; }
@@ -319,7 +319,7 @@ export default async function FinalGradesPage() {
           font-weight: 500;
           text-transform: uppercase;
           letter-spacing: 0.05em;
-          color: #999;
+          color: #666666;
           background: #faf9f6;
           border-bottom: 0.5px solid rgba(0,0,0,0.06);
           white-space: nowrap;
@@ -335,7 +335,7 @@ export default async function FinalGradesPage() {
         }
         .fg-table tbody tr:last-child td { border-bottom: none; }
         .fg-table tbody tr:hover { background: #faf9f6; }
-        .fg-table td.muted { color: #bbb; font-size: 12px; }
+        .fg-table td.muted { color: #6b6b6b; font-size: 12px; }
         .fg-table td.mono { font-family: monospace; font-size: 12px; color: #555; }
         .fg-table td.name { font-weight: 500; color: #111; white-space: normal; min-width: 150px; }
         .fg-table td.num { font-family: 'Monaco', 'Courier', monospace; font-size: 12.5px; }
@@ -366,7 +366,7 @@ export default async function FinalGradesPage() {
           border-radius: 12px;
           padding: 48px 24px;
           text-align: center;
-          color: #999;
+          color: #666666;
           font-size: 14px;
           font-weight: 300;
         }
@@ -401,7 +401,7 @@ export default async function FinalGradesPage() {
           background: none;
           border: none;
           font-size: 20px;
-          color: #999;
+          color: #666666;
           cursor: pointer;
           line-height: 1;
         }
@@ -474,7 +474,7 @@ export default async function FinalGradesPage() {
               Kelola Kuliah
             </Link>
             <Link href="/admin/final-grades" className="fg-nav-link active">
-              Final Grades
+              Nilai Akhir
             </Link>
             <Link href="/admin/kelompok" className="fg-nav-link">
               Penilaian Kelompok
@@ -490,7 +490,7 @@ export default async function FinalGradesPage() {
         <main className="fg-body">
           <div className="fg-header">
             <div>
-              <h1 className="fg-title">Final Grades</h1>
+              <h1 className="fg-title">Nilai Akhir</h1>
               <p className="fg-subtitle">
                 Kelola nilai akhir mahasiswa pada <code>student_final_grades</code>{" "}
                 berdasarkan mata kuliah dan tahun.

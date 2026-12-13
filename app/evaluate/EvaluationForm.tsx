@@ -131,11 +131,11 @@ export default function EvaluationForm({
         }),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? "Unknown error")
+      if (!res.ok) throw new Error(data.error ?? "Terjadi kesalahan yang tidak diketahui")
       setStatus("done")
       router.refresh()
     } catch (e: unknown) {
-      setErrorMsg(e instanceof Error ? e.message : "Something went wrong.")
+      setErrorMsg(e instanceof Error ? e.message : "Terjadi kesalahan. Silakan coba lagi.")
       setStatus("error")
     }
   }
@@ -145,8 +145,8 @@ export default function EvaluationForm({
       <>
         <div className="ev-done">
           <div className="ev-done-icon">✓</div>
-          <h2 className="ev-done-title">Evaluation submitted</h2>
-          <p className="ev-done-sub">Your peer grades for this course have been recorded.</p>
+          <h2 className="ev-done-title">Evaluasi terkirim</h2>
+          <p className="ev-done-sub">Penilaian Anda untuk rekan kelompok di mata kuliah ini sudah tersimpan.</p>
         </div>
       </>
     )
@@ -157,8 +157,8 @@ export default function EvaluationForm({
       <>
         <div className="ev-done">
           <div className="ev-done-icon">✓</div>
-          <h2 className="ev-done-title">Evaluation submitted</h2>
-          <p className="ev-done-sub">Your peer grades for this course have been recorded.</p>
+          <h2 className="ev-done-title">Evaluasi terkirim</h2>
+          <p className="ev-done-sub">Penilaian Anda untuk rekan kelompok di mata kuliah ini sudah tersimpan.</p>
         </div>
       </>
     )
@@ -191,7 +191,7 @@ export default function EvaluationForm({
               </div>
             )
           })}
-          <div className="ev-col-avg">Avg</div>
+          <div className="ev-col-avg">Rata²</div>
         </div>
 
         {/* Peer rows */}
@@ -272,10 +272,10 @@ export default function EvaluationForm({
         <div className={`ev-status-bar${ready ? " ready" : ""}`}>
           <span className="ev-status-text">
             {ready
-              ? "All criteria complete — ready to submit"
+              ? "Semua kriteria lengkap — siap dikirim"
               : `${kriteriaList.filter(
                   (k) => kriteriaTotal(k.idkriteria, scores, peers) === 100
-                ).length} / ${kriteriaList.length} criteria complete`}
+                ).length} / ${kriteriaList.length} kriteria lengkap (setiap kriteria harus berjumlah tepat 100)`}
           </span>
         </div>
 
@@ -286,7 +286,7 @@ export default function EvaluationForm({
           onClick={handleSubmit}
           disabled={!ready || status === "loading"}
         >
-          {status === "loading" ? "Submitting…" : "Submit evaluation"}
+          {status === "loading" ? "Mengirim…" : "Kirim evaluasi"}
         </button>
       </div>
     </>

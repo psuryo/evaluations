@@ -183,7 +183,7 @@ export default async function StudentFinalGradesPage({
         .sfg-wordmark { font-size: 19px; color: #111; letter-spacing: -0.3px; text-decoration: none; }
         .sfg-user { display: flex; align-items: center; gap: 10px; }
         .sfg-avatar { width: 30px; height: 30px; border-radius: 50%; background: #141414; color: #efefef; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .sfg-email { font-size: 13px; color: #999; }
+        .sfg-email { font-size: 13px; color: #666666; }
 
         .sfg-body { max-width: 960px; margin: 0 auto; padding: 48px 40px 80px; }
 
@@ -205,7 +205,7 @@ export default async function StudentFinalGradesPage({
         }
 
         .sfg-title { font-size: 30px; font-weight: 600; color: #111; margin-bottom: 4px; line-height: 1.2; }
-        .sfg-subtitle { font-size: 14px; color: #999; font-weight: 300; margin-bottom: 24px; }
+        .sfg-subtitle { font-size: 14px; color: #666666; font-weight: 300; margin-bottom: 24px; }
 
         .sfg-filters {
           display: flex;
@@ -220,11 +220,11 @@ export default async function StudentFinalGradesPage({
         .sfg-filter-group { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
         .sfg-filter-course { flex: 1; min-width: 240px; }
         .sfg-filter-label {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 500;
           letter-spacing: 0.06em;
           text-transform: uppercase;
-          color: #999;
+          color: #666666;
         }
         .sfg-select {
           font-family: 'Sora', system-ui, sans-serif;
@@ -251,16 +251,16 @@ export default async function StudentFinalGradesPage({
           padding: 20px 22px;
         }
         .sfg-stat-label {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 500;
           letter-spacing: 0.07em;
           text-transform: uppercase;
-          color: #bbb;
+          color: #6b6b6b;
           margin-bottom: 10px;
         }
         .sfg-stat-val { font-size: 36px; font-weight: 600; color: #111; line-height: 1; margin-bottom: 4px; }
         .sfg-val-green { color: #1f6b45; }
-        .sfg-stat-sub { font-size: 12px; color: #bbb; font-weight: 300; }
+        .sfg-stat-sub { font-size: 12px; color: #6b6b6b; font-weight: 300; }
 
         .sfg-table-card {
           background: #fff;
@@ -273,11 +273,11 @@ export default async function StudentFinalGradesPage({
         .sfg-table th {
           text-align: left;
           padding: 12px 14px;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 500;
           text-transform: uppercase;
           letter-spacing: 0.05em;
-          color: #999;
+          color: #666666;
           background: #faf9f6;
           border-bottom: 0.5px solid rgba(0,0,0,0.06);
           white-space: nowrap;
@@ -293,7 +293,7 @@ export default async function StudentFinalGradesPage({
         .sfg-table tbody tr:hover { background: #faf9f6; }
 
         .sfg-tahun-pill {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 500;
           color: #555;
           background: #f0ede8;
@@ -301,7 +301,7 @@ export default async function StudentFinalGradesPage({
           padding: 3px 10px;
         }
         .sfg-course-name { font-weight: 500; color: #111; white-space: normal; min-width: 180px; }
-        .sfg-course-weights { font-size: 11px; color: #aaa; font-weight: 300; margin-top: 2px; }
+        .sfg-course-weights { font-size: 12px; color: #6b6b6b; font-weight: 300; margin-top: 2px; }
         .sfg-table td.num { font-family: 'Monaco', 'Courier', monospace; font-size: 12.5px; }
         .sfg-table td.sub { color: #666; }
         .sfg-table td.final { font-weight: 600; color: #1f6b45; }
@@ -312,7 +312,7 @@ export default async function StudentFinalGradesPage({
           border-radius: 12px;
           padding: 48px 24px;
           text-align: center;
-          color: #999;
+          color: #666666;
           font-size: 14px;
           font-weight: 300;
         }
@@ -345,7 +345,7 @@ export default async function StudentFinalGradesPage({
                   fontWeight: 600,
                 }}
               >
-                Admin Final Grades →
+                Kelola Nilai Akhir →
               </Link>
             )}
             <span className="sfg-email">{userEmail}</span>
@@ -360,14 +360,14 @@ export default async function StudentFinalGradesPage({
               href={viewingAs ? `/dashboard?viewAs=${viewingAs}` : "/dashboard"}
               className="sfg-back-link"
             >
-              ← Back to dashboard
+              ← Kembali ke dashboard
             </Link>
           </div>
 
           {(isImpersonating || viewingAs) && (
             <div className="sfg-impersonate-banner">
               <span>
-                Viewing final grades for{" "}
+                Melihat nilai akhir milik{" "}
                 <strong>{viewingStudent?.nama ?? viewingAs ?? "user"}</strong>{" "}
                 <span style={{ opacity: 0.6, fontFamily: "monospace", fontSize: "12px" }}>
                   ({viewingStudent?.nrp})
@@ -377,13 +377,13 @@ export default async function StudentFinalGradesPage({
                 <ImpersonationBackButton />
               ) : (
                 <Link href="/admin" className="sfg-back-link">
-                  ← Back to admin
+                  ← Kembali ke admin
                 </Link>
               )}
             </div>
           )}
 
-          <h1 className="sfg-title">Final Grades</h1>
+          <h1 className="sfg-title">Nilai Akhir</h1>
           <p className="sfg-subtitle">
             Daftar nilai akhir berdasarkan mata kuliah dan tahun.
           </p>

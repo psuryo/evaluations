@@ -250,7 +250,7 @@ export default function CourseList({ initialCourses }: CourseListProps) {
         }
         .cl-course-year {
           font-size: 12px;
-          color: #777;
+          color: #5f5f5f;
           background: #f4f3ef;
           padding: 2px 8px;
           border-radius: 6px;
@@ -390,7 +390,7 @@ export default function CourseList({ initialCourses }: CourseListProps) {
         .cl-crit-table th {
           font-size: 11px;
           font-weight: 600;
-          color: #888;
+          color: #636363;
           text-align: left;
           padding: 10px 14px;
           background: #f4f3ef;
@@ -423,7 +423,7 @@ export default function CourseList({ initialCourses }: CourseListProps) {
           border: 0.5px dashed rgba(0,0,0,0.15);
         }
         .cl-empty-title { font-size: 16px; font-weight: 600; color: #333; margin-bottom: 6px; }
-        .cl-empty-sub { font-size: 13px; color: #888; margin-bottom: 20px; }
+        .cl-empty-sub { font-size: 13px; color: #636363; margin-bottom: 20px; }
 
         .cl-status-alert {
           padding: 12px 16px;
@@ -465,7 +465,7 @@ export default function CourseList({ initialCourses }: CourseListProps) {
               <button
                 type="button"
                 onClick={() => setSearchTerm("")}
-                style={{ background: "none", border: "none", color: "#888", cursor: "pointer" }}
+                style={{ background: "none", border: "none", color: "#636363", cursor: "pointer" }}
               >
                 ✕
               </button>
@@ -496,7 +496,7 @@ export default function CourseList({ initialCourses }: CourseListProps) {
             >
               🔒 Draft ({courses.filter((c) => !c.is_published).length})
             </button>
-            <span style={{ color: "#ccc", margin: "0 4px" }}>|</span>
+            <span style={{ color: "#6b6b6b", margin: "0 4px" }}>|</span>
             <button
               type="button"
               className={`cl-tab-btn ${selectedYear === "all" ? "active" : ""}`}
@@ -721,7 +721,7 @@ export default function CourseList({ initialCourses }: CourseListProps) {
                       </div>
 
                       {c.criteriaList.length === 0 ? (
-                        <p style={{ fontSize: "13px", color: "#999", padding: "10px 0" }}>
+                        <p style={{ fontSize: "13px", color: "#666666", padding: "10px 0" }}>
                           Belum ada kriteria penilaian yang tersimpan untuk mata kuliah ini.
                         </p>
                       ) : (
@@ -737,7 +737,7 @@ export default function CourseList({ initialCourses }: CourseListProps) {
                           <tbody>
                             {c.criteriaList.map((crit, idx) => (
                               <tr key={idx}>
-                                <td style={{ fontWeight: 600, color: "#888" }}>{idx + 1}</td>
+                                <td style={{ fontWeight: 600, color: "#636363" }}>{idx + 1}</td>
                                 <td style={{ fontWeight: 500, color: "#111" }}>{crit.judulkriteria}</td>
                                 <td style={{ color: "#555" }}>{crit.kriteria}</td>
                                 <td style={{ textAlign: "right" }}>

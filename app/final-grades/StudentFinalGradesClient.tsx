@@ -124,7 +124,7 @@ export default function StudentFinalGradesClient({
         <div className="sfg-stat-card">
           <p className="sfg-stat-label">Mata Kuliah</p>
           <p className="sfg-stat-val">{stats.count}</p>
-          <p className="sfg-stat-sub">memiliki final grade</p>
+          <p className="sfg-stat-sub">memiliki nilai akhir</p>
         </div>
         <div className="sfg-stat-card">
           <p className="sfg-stat-label">Rata-rata Final</p>
@@ -138,13 +138,13 @@ export default function StudentFinalGradesClient({
           <p className="sfg-stat-val">
             {stats.count > 0 ? stats.max.toFixed(2) : "—"}
           </p>
-          <p className="sfg-stat-sub">final grade maksimum</p>
+          <p className="sfg-stat-sub">nilai akhir tertinggi</p>
         </div>
       </div>
 
       {filteredGrades.length === 0 ? (
         <div className="sfg-empty">
-          Belum ada data final grade yang dipublikasikan untuk filter yang
+          Belum ada nilai akhir yang dipublikasikan untuk filter yang
           dipilih.
         </div>
       ) : (
@@ -161,7 +161,7 @@ export default function StudentFinalGradesClient({
                   <th className="num">Tugas UAS</th>
                   <th className="num">UAS</th>
                   <th className="num">SAS</th>
-                  <th className="num">Final Grade</th>
+                  <th className="num">Nilai Akhir</th>
                 </tr>
               </thead>
               <tbody>

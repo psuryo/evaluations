@@ -8,7 +8,7 @@ export default function LogoutButton({ className }: { className?: string }) {
       onClick={() => signOut({ callbackUrl: "/login" })}
       className={className ?? "db-logout"}
     >
-      Sign out
+      Keluar
     </button>
   )
 }

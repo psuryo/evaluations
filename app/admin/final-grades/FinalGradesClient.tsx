@@ -339,7 +339,7 @@ export default function FinalGradesClient({
 
   const handleDelete = async (row: FinalGradeRow, matkul: string) => {
     const confirmed = window.confirm(
-      `Hapus data final grade untuk ${row.nama} (${row.nrp}) pada mata kuliah ${matkul}?`
+      `Hapus data nilai akhir untuk ${row.nama} (${row.nrp}) pada mata kuliah ${matkul}?`
     )
     if (!confirmed) return
 
@@ -553,14 +553,14 @@ export default function FinalGradesClient({
           <p className="fg-stat-val">
             {stats.count > 0 ? stats.max.toFixed(2) : "—"}
           </p>
-          <p className="fg-stat-sub">final grade maksimum</p>
+          <p className="fg-stat-sub">nilai akhir tertinggi</p>
         </div>
         <div className="fg-stat-card">
           <p className="fg-stat-label">Nilai Terendah</p>
           <p className="fg-stat-val">
             {stats.count > 0 ? stats.min.toFixed(2) : "—"}
           </p>
-          <p className="fg-stat-sub">final grade minimum</p>
+          <p className="fg-stat-sub">nilai akhir terendah</p>
         </div>
       </div>
 
@@ -634,7 +634,7 @@ export default function FinalGradesClient({
 
               {course.students.length === 0 ? (
                 <div className="fg-course-empty">
-                  Belum ada data final grade untuk mata kuliah ini.
+                  Belum ada data nilai akhir untuk mata kuliah ini.
                 </div>
               ) : (
                 <div className="fg-table-wrap">
@@ -732,8 +732,8 @@ export default function FinalGradesClient({
             <div className="fg-modal-header">
               <h3 className="fg-modal-title">
                 {formState.mode === "create"
-                  ? "Tambah Final Grade"
-                  : "Edit Final Grade"}
+                  ? "Tambah Nilai Akhir"
+                  : "Edit Nilai Akhir"}
               </h3>
               <button
                 type="button"
@@ -831,7 +831,7 @@ export default function FinalGradesClient({
                       <div>
                         <strong>{formState.studentName}</strong>
                       </div>
-                      <div style={{ fontSize: 12, color: "#777", marginTop: 2 }}>
+                      <div style={{ fontSize: 12, color: "#5f5f5f", marginTop: 2 }}>
                         {formState.courseLabel}
                       </div>
                     </div>
@@ -916,7 +916,7 @@ export default function FinalGradesClient({
 
                 <div className="fg-form-field fg-form-full">
                   <label className="fg-filter-label">
-                    Final Grade (opsional, kosongkan untuk hitung otomatis)
+                    Nilai Akhir (opsional, kosongkan untuk dihitung otomatis)
                   </label>
                   <input
                     type="number"
@@ -1070,7 +1070,7 @@ export default function FinalGradesClient({
                 </div>
 
                 <div className="fg-form-field fg-form-full">
-                  <span style={{ fontSize: 12, color: "#777" }}>
+                  <span style={{ fontSize: 12, color: "#5f5f5f" }}>
                     Total bobot:{" "}
                     <strong>
                       {(Number(weightState.midAssignment) || 0) +

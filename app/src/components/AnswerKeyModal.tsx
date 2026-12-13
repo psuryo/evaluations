@@ -128,7 +128,7 @@ export default function AnswerKeyModal({
         }
 
         .ak-badge-key {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 600;
           color: #92341e;
           background: #fcf1ee;
@@ -153,7 +153,7 @@ export default function AnswerKeyModal({
           background: #eee;
           padding: 1px 6px;
           border-radius: 4px;
-          font-size: 11px;
+          font-size: 12px;
           color: #555;
         }
 
@@ -242,7 +242,7 @@ export default function AnswerKeyModal({
         .ak-empty-state {
           text-align: center;
           padding: 60px 20px;
-          color: #888;
+          color: #636363;
         }
         .ak-empty-icon {
           font-size: 32px;
@@ -257,7 +257,7 @@ export default function AnswerKeyModal({
           align-items: center;
           justify-content: space-between;
           font-size: 12px;
-          color: #888;
+          color: #636363;
         }
 
         .ak-footer-close-btn {
@@ -387,7 +387,7 @@ export default function AnswerKeyModal({
               <div className="ak-empty-state">
                 <div className="ak-empty-icon">📝</div>
                 <p>Belum ada kunci jawaban yang diunggah untuk mata kuliah ini.</p>
-                <p style={{ fontSize: "12px", marginTop: "4px", color: "#aaa" }}>
+                <p style={{ fontSize: "12px", marginTop: "4px", color: "#6b6b6b" }}>
                   Dosen pengampu dapat menambahkan kunci jawaban berformat Markdown pada menu kelola kuliah.
                 </p>
               </div>
@@ -395,7 +395,7 @@ export default function AnswerKeyModal({
           </main>
 
           <footer className="ak-footer">
-            <span>Tekan <kbd style={{ padding: "2px 5px", background: "#eee", borderRadius: "4px", fontSize: "11px" }}>Esc</kbd> untuk menutup</span>
+            <span>Tekan <kbd style={{ padding: "2px 5px", background: "#eee", borderRadius: "4px", fontSize: "12px" }}>Esc</kbd> untuk menutup</span>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               {idkuliah && (
                 <Link

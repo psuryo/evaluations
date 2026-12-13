@@ -19,7 +19,7 @@ export default function ImpersonateButton({ email, nama }: ImpersonateButtonProp
         disabled
         style={{
           fontSize: 11,
-          color: "#ccc",
+          color: "#6b6b6b",
           border: "0.5px solid rgba(0,0,0,0.12)",
           borderRadius: 5,
           padding: "3px 8px",
@@ -27,9 +27,9 @@ export default function ImpersonateButton({ email, nama }: ImpersonateButtonProp
           background: "none",
           cursor: "not-allowed",
         }}
-        title="Email not available for this user"
+        title="Email pengguna ini tidak tersedia"
       >
-        No email
+        Tanpa email
       </button>
     )
   }
@@ -46,7 +46,7 @@ export default function ImpersonateButton({ email, nama }: ImpersonateButtonProp
       const data = await response.json()
 
       if (!response.ok) {
-        alert(`Error: ${data.error}`)
+        alert(`Gagal: ${data.error}`)
         setLoading(false)
         return
       }
@@ -55,7 +55,7 @@ export default function ImpersonateButton({ email, nama }: ImpersonateButtonProp
       router.push("/dashboard")
     } catch (error) {
       console.error("Impersonation failed:", error)
-      alert("Failed to login as user")
+      alert("Gagal membuka tampilan sebagai mahasiswa")
       setLoading(false)
     }
   }
@@ -66,7 +66,7 @@ export default function ImpersonateButton({ email, nama }: ImpersonateButtonProp
       disabled={loading}
       style={{
         fontSize: 11,
-        color: loading ? "#ccc" : "#888",
+        color: loading ? "#999" : "#555",
         border: "0.5px solid rgba(0,0,0,0.12)",
         borderRadius: 5,
         padding: "3px 8px",
@@ -75,9 +75,9 @@ export default function ImpersonateButton({ email, nama }: ImpersonateButtonProp
         cursor: loading ? "not-allowed" : "pointer",
         transition: "all 0.15s",
       }}
-      title={`Login as ${nama}`}
+      title={`Lihat sebagai ${nama}`}
     >
-      {loading ? "Logging in..." : "Login as user"}
+      {loading ? "Membuka…" : "Lihat sebagai"}
     </button>
   )
 }

@@ -261,7 +261,7 @@ export default function ExcelGradeImportModal({
               background: "none",
               border: "none",
               fontSize: "20px",
-              color: "#888",
+              color: "#636363",
               cursor: "pointer",
               padding: "4px 8px",
               borderRadius: "6px",
@@ -514,7 +514,7 @@ export default function ExcelGradeImportModal({
                     🎯 <strong>Kriteria terdeteksi:</strong>{" "}
                     {summary.matchedCriteria.map((m) => m.judulkriteria).join(", ") || "Tidak ada"}
                     {summary.unmatchedColumns.length > 0 && (
-                      <span style={{ color: "#9ca3af", marginLeft: "8px" }}>
+                      <span style={{ color: "#5b6170", marginLeft: "8px" }}>
                         (Kolom diabaikan: {summary.unmatchedColumns.join(", ")})
                       </span>
                     )}
@@ -668,7 +668,7 @@ export default function ExcelGradeImportModal({
                           <tr>
                             <td
                               colSpan={3 + summary.matchedCriteria.length}
-                              style={{ padding: "24px", textAlign: "center", color: "#9ca3af" }}
+                              style={{ padding: "24px", textAlign: "center", color: "#5b6170" }}
                             >
                               Tidak ada data mahasiswa pada filter ini
                             </td>
@@ -714,13 +714,13 @@ export default function ExcelGradeImportModal({
                                           {g.value}
                                         </span>
                                       ) : (
-                                        <span style={{ color: "#9ca3af" }}>—</span>
+                                        <span style={{ color: "#5b6170" }}>—</span>
                                       )}
                                     </div>
                                     {c && (
                                       <div
                                         style={{
-                                          fontSize: "10px",
+                                          fontSize: "11px",
                                           marginTop: "3px",
                                           color: c.isCustom ? "#1d4ed8" : "#888",
                                           fontStyle: c.isCustom ? "normal" : "italic",

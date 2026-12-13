@@ -68,7 +68,7 @@ export default function CollapsibleGradeList({
   const allExpanded = subjects.length > 0 && expandedIds.size === subjects.length
 
   if (subjects.length === 0) {
-    return <div className="gr-empty">No grades recorded yet.</div>
+    return <div className="gr-empty">Belum ada nilai yang tercatat.</div>
   }
 
   return (
@@ -83,7 +83,7 @@ export default function CollapsibleGradeList({
             className="gr-toggle-all-btn"
             onClick={allExpanded ? collapseAll : expandAll}
           >
-            {allExpanded ? "Collapse all" : "Expand all"}
+            {allExpanded ? "Tutup semua" : "Buka semua"}
           </button>
         )}
       </div>
@@ -132,8 +132,8 @@ export default function CollapsibleGradeList({
                   </div>
                   <span className="gr-subject-meta">
                     {!isAdminView && singleStudent
-                      ? `${singleStudent.criteria.length} criteria evaluated`
-                      : `${subject.students.length} student${subject.students.length !== 1 ? "s" : ""}`}
+                      ? `${singleStudent.criteria.length} kriteria dinilai`
+                      : `${subject.students.length} mahasiswa`}
                   </span>
                 </div>
 
@@ -180,10 +180,10 @@ export default function CollapsibleGradeList({
                         </span>
                       ) : singleStudent.finalGrade !== null ? (
                         <span className="gr-final-badge">
-                          Final: {singleStudent.finalGrade.toFixed(2)}
+                          Total: {singleStudent.finalGrade.toFixed(2)}
                         </span>
                       ) : (
-                        <span className="gr-final-na">Final: —</span>
+                        <span className="gr-final-na">Total: —</span>
                       )}
                     </div>
                   )}
@@ -224,7 +224,7 @@ export default function CollapsibleGradeList({
                       </p>
                     </div>
                   ) : subject.students.length === 0 ? (
-                    <div className="gr-student-empty">No student grades found for this course.</div>
+                    <div className="gr-student-empty">Belum ada nilai mahasiswa untuk mata kuliah ini.</div>
                   ) : (
                     subject.students.map((student) => (
                       <div key={student.nrp} className="gr-student-block">
@@ -250,7 +250,7 @@ export default function CollapsibleGradeList({
                         )}
 
                         {student.criteria.length === 0 ? (
-                          <div className="gr-criteria-empty">No criteria grades recorded.</div>
+                          <div className="gr-criteria-empty">Belum ada nilai per kriteria.</div>
                         ) : (
                           <table className="gr-criteria-table">
                             <thead>
@@ -259,7 +259,7 @@ export default function CollapsibleGradeList({
                                 <th>Judul Kriteria</th>
                                 <th>Kriteria</th>
                                 <th>Bobot</th>
-                                <th>Grade</th>
+                                <th>Nilai</th>
                               </tr>
                             </thead>
                             <tbody>

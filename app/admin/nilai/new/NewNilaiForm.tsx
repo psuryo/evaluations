@@ -287,7 +287,7 @@ export default function NewNilaiForm({
         <p style={{ fontSize: "16px", fontWeight: 600, color: "#111", marginBottom: "8px" }}>
           Semua Mata Kuliah Sudah Digunakan pada Tabel Nilai
         </p>
-        <p style={{ fontSize: "13px", color: "#777", marginBottom: "20px" }}>
+        <p style={{ fontSize: "13px", color: "#5f5f5f", marginBottom: "20px" }}>
           Tidak ada mata kuliah yang belum memiliki data nilai. Buat mata kuliah baru terlebih dahulu atau kelola nilai pada mata kuliah yang sudah ada.
         </p>
         <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
@@ -345,7 +345,7 @@ export default function NewNilaiForm({
           flex-wrap: wrap;
         }
         .nnf-card-title { font-size: 16px; font-weight: 600; color: #111; }
-        .nnf-card-sub { font-size: 13px; color: #888; font-weight: 300; margin-top: 2px; }
+        .nnf-card-sub { font-size: 13px; color: #636363; font-weight: 300; margin-top: 2px; }
         .nnf-label {
           font-size: 11px;
           font-weight: 600;
@@ -384,7 +384,7 @@ export default function NewNilaiForm({
           font-size: 11px;
           font-weight: 600;
           text-transform: uppercase;
-          color: #888;
+          color: #636363;
           text-align: left;
           padding: 10px 10px;
           border-bottom: 1px solid rgba(0,0,0,0.08);
@@ -393,7 +393,7 @@ export default function NewNilaiForm({
         .nnf-btn-icon {
           background: none;
           border: none;
-          color: #888;
+          color: #636363;
           cursor: pointer;
           padding: 6px;
           border-radius: 6px;
@@ -542,7 +542,7 @@ export default function NewNilaiForm({
               <tbody>
                 {criteriaList.map((crit, idx) => (
                   <tr key={idx}>
-                    <td style={{ color: "#888", fontWeight: 600, fontSize: "12px" }}>{idx + 1}</td>
+                    <td style={{ color: "#636363", fontWeight: 600, fontSize: "12px" }}>{idx + 1}</td>
                     <td>
                       <input
                         type="text"
@@ -716,7 +716,7 @@ export default function NewNilaiForm({
                 </button>
               </div>
               {loadingStudents ? (
-                <p style={{ fontSize: "13px", color: "#888" }}>Memuat daftar mahasiswa...</p>
+                <p style={{ fontSize: "13px", color: "#636363" }}>Memuat daftar mahasiswa...</p>
               ) : (
                 <div style={{ maxHeight: "220px", overflowY: "auto", border: "0.5px solid rgba(0,0,0,0.1)", borderRadius: "8px", padding: "8px" }}>
                   {filteredStudents.map((s) => {
@@ -855,7 +855,7 @@ export default function NewNilaiForm({
                 onDrop={handleDropFile}
               />
               {kunciJawaban.trim() && (
-                <div style={{ display: "flex", justifyContent: "space-between", marginTop: "6px", fontSize: "12px", color: "#888" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginTop: "6px", fontSize: "12px", color: "#636363" }}>
                   <span>{kunciJawaban.length} karakter • {kunciJawaban.split("\n").length} baris</span>
                   <button
                     type="button"
@@ -880,7 +880,7 @@ export default function NewNilaiForm({
               {kunciJawaban.trim() ? (
                 <MarkdownViewer content={kunciJawaban} />
               ) : (
-                <p style={{ color: "#999", fontStyle: "italic", textAlign: "center", padding: "32px 0" }}>
+                <p style={{ color: "#666666", fontStyle: "italic", textAlign: "center", padding: "32px 0" }}>
                   Belum ada isi kunci jawaban.
                 </p>
               )}

@@ -526,7 +526,7 @@ export default function KelompokEditor({ id }: { id: number }) {
                 <button className="kp-btn sm danger" onClick={() => { if (confirm(`Hapus ${t.nama || "kelompok ini"}?`)) { setTim((p) => p.filter((x) => x.key !== t.key)); setDirty(true) } }}>Hapus</button>
               </div>
               <div className="kp-members">
-                {t.anggota.length === 0 && <span className="hint" style={{ fontSize: 12, color: "#bbb" }}>Belum ada anggota</span>}
+                {t.anggota.length === 0 && <span className="hint" style={{ fontSize: 12, color: "#6b6b6b" }}>Belum ada anggota</span>}
                 {t.anggota.map((nrp) => (
                   <span key={nrp} className="kp-member">
                     {studentMap.get(nrp)?.nama ?? nrp} <small>{nrp}</small>
@@ -665,7 +665,7 @@ export default function KelompokEditor({ id }: { id: number }) {
                         </div>
                         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                           <span className={`kp-pill ${complete ? "green" : "amber"}`}>{filled}/{slots} terisi</span>
-                          <span style={{ color: "#999" }}>{open ? "▲" : "▼"}</span>
+                          <span style={{ color: "#666666" }}>{open ? "▲" : "▼"}</span>
                         </div>
                       </div>
 
@@ -747,7 +747,7 @@ export default function KelompokEditor({ id }: { id: number }) {
                       <td>{r.tim}</td>
                       {loaded.kriteria.map((k) => {
                         const v = k.tipe === "KELOMPOK" ? r.nt.get(`${k.id}:${r.timId}`) : r.ni.get(`${k.id}:${r.nrp}`)
-                        return <td key={k.id} className="num">{v ?? <span style={{ color: "#ccc" }}>—</span>}</td>
+                        return <td key={k.id} className="num">{v ?? <span style={{ color: "#6b6b6b" }}>—</span>}</td>
                       })}
                       <td className="num kp-total">{r.total.toFixed(2)}{!r.complete && <span title="Ada nilai yang belum diisi" style={{ color: "#c97d10" }}> *</span>}</td>
                     </tr>
@@ -839,11 +839,11 @@ export default function KelompokEditor({ id }: { id: number }) {
                         {copyPreview.tim.map((t, idx) => (
                           <div key={t.id || idx} className="kp-copy-team-item">
                             <div className="kp-copy-team-name">
-                              {t.nama} <span style={{ fontWeight: 400, color: "#888" }}>({t.anggota.length} anggota)</span>
+                              {t.nama} <span style={{ fontWeight: 400, color: "#636363" }}>({t.anggota.length} anggota)</span>
                             </div>
                             <div className="kp-copy-team-members">
                               {t.anggota.length === 0 ? (
-                                <span style={{ color: "#aaa", fontStyle: "italic" }}>Tidak ada anggota</span>
+                                <span style={{ color: "#6b6b6b", fontStyle: "italic" }}>Tidak ada anggota</span>
                               ) : (
                                 t.anggota.map((a) => `${a.nama} (${a.nrp})`).join(", ")
                               )}

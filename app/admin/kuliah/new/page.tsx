@@ -41,7 +41,7 @@ export default async function NewCoursePage() {
 
         .nc-user { display: flex; align-items: center; gap: 10px; }
         .nc-avatar { width: 30px; height: 30px; border-radius: 50%; background: #141414; color: #efefef; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .nc-email { font-size: 13px; color: #999; }
+        .nc-email { font-size: 13px; color: #666666; }
 
         .nc-body { max-width: 920px; margin: 0 auto; padding: 36px 40px 80px; }
 
@@ -50,22 +50,22 @@ export default async function NewCoursePage() {
           align-items: center;
           gap: 8px;
           font-size: 12px;
-          color: #888;
+          color: #636363;
           margin-bottom: 16px;
         }
-        .nc-bc-link { color: #888; text-decoration: none; transition: color 0.15s; }
+        .nc-bc-link { color: #636363; text-decoration: none; transition: color 0.15s; }
         .nc-bc-link:hover { color: #111; }
-        .nc-bc-sep { color: #ccc; }
+        .nc-bc-sep { color: #6b6b6b; }
         .nc-bc-cur { color: #111; font-weight: 500; }
 
         .nc-header { margin-bottom: 28px; }
         .nc-title { font-size: 28px; font-weight: 600; color: #111; margin-bottom: 6px; }
-        .nc-subtitle { font-size: 14px; color: #777; font-weight: 300; line-height: 1.5; }
+        .nc-subtitle { font-size: 14px; color: #5f5f5f; font-weight: 300; line-height: 1.5; }
 
         .nc-logout {
           font-family: 'Sora', system-ui, sans-serif;
           font-size: 13px;
-          color: #999;
+          color: #666666;
           background: none;
           border: 0.5px solid rgba(0,0,0,0.12);
           border-radius: 6px;

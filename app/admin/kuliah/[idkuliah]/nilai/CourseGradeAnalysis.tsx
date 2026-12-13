@@ -70,7 +70,7 @@ export function getGradeLetter(score: number | null): {
       letter: "—",
       status: "Belum Lengkap",
       badgeClass: "cga-badge-none",
-      color: "#888",
+      color: "#636363",
       bg: "#f4f3ef",
       border: "rgba(0,0,0,0.12)",
     }
@@ -631,7 +631,7 @@ export default function CourseGradeAnalysis({
           font-size: 11px;
           text-transform: uppercase;
           font-weight: 600;
-          color: #777;
+          color: #5f5f5f;
           letter-spacing: 0.05em;
         }
 
@@ -708,7 +708,7 @@ export default function CourseGradeAnalysis({
         }
         .cga-section-desc {
           font-size: 13px;
-          color: #777;
+          color: #5f5f5f;
           margin-top: 2px;
         }
 
@@ -953,7 +953,7 @@ export default function CourseGradeAnalysis({
         }
         .cga-dist-sub {
           font-size: 11px;
-          color: #888;
+          color: #636363;
         }
 
         /* LEADERBOARD & STUDENT SORTING TABLE */
@@ -1038,7 +1038,7 @@ export default function CourseGradeAnalysis({
           top: 50%;
           transform: translateY(-50%);
           font-size: 13px;
-          color: #999;
+          color: #666666;
           pointer-events: none;
         }
 
@@ -1061,7 +1061,7 @@ export default function CourseGradeAnalysis({
           font-weight: 600;
           text-transform: uppercase;
           letter-spacing: 0.05em;
-          color: #777;
+          color: #5f5f5f;
           border-bottom: 1px solid rgba(0,0,0,0.08);
           white-space: nowrap;
         }
@@ -1124,7 +1124,7 @@ export default function CourseGradeAnalysis({
         .cga-badge-c      { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
         .cga-badge-d      { background: #fffbeb; color: #b45309; border-color: #fde68a; }
         .cga-badge-e      { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
-        .cga-badge-none   { background: #f4f3ef; color: #888; }
+        .cga-badge-none   { background: #f4f3ef; color: #636363; }
 
         .cga-btn {
           font-family: inherit;
@@ -1162,7 +1162,7 @@ export default function CourseGradeAnalysis({
             </div>
             <div className="cga-card-val">
               {classSummary.classAverage !== null ? classSummary.classAverage.toFixed(2) : "—"}
-              <span style={{ fontSize: "14px", fontWeight: 400, color: "#888" }}> / 100</span>
+              <span style={{ fontSize: "14px", fontWeight: 400, color: "#636363" }}> / 100</span>
             </div>
             <div className="cga-card-sub">
               {classSummary.scoredStudentsCount} dari {classSummary.totalStudents} mahasiswa dinilai (
@@ -1356,7 +1356,7 @@ export default function CourseGradeAnalysis({
                       <div className="cga-aspect-pct-val" style={{ color: progressColor }}>
                         {stat.avgPercent}% Capaian
                       </div>
-                      <div style={{ fontSize: "12px", color: "#777" }}>
+                      <div style={{ fontSize: "12px", color: "#5f5f5f" }}>
                         Rata-rata: <strong>{stat.avgScore}</strong> / {stat.bobot} Poin
                       </div>
                     </div>
@@ -1417,7 +1417,7 @@ export default function CourseGradeAnalysis({
                         <span>
                           Mahasiswa dengan nilai terendah pada <em>{stat.judulkriteria}</em>:
                         </span>
-                        <span style={{ fontSize: "11px", color: "#888", fontWeight: 400 }}>
+                        <span style={{ fontSize: "11px", color: "#636363", fontWeight: 400 }}>
                           (Klik untuk langsung membuka lembar nilai mahasiswa)
                         </span>
                       </div>
@@ -1434,7 +1434,7 @@ export default function CourseGradeAnalysis({
                             <span className="chip-score">
                               {s.score}/{stat.bobot} ({s.percent}%)
                             </span>
-                            <span style={{ fontSize: "10px", color: "#999" }}>↗</span>
+                            <span style={{ fontSize: "11px", color: "#666666" }}>↗</span>
                           </button>
                         ))}
                       </div>
@@ -1525,7 +1525,7 @@ export default function CourseGradeAnalysis({
               className={`cga-dist-col ${studentFilter === "incomplete" ? "active" : ""}`}
               onClick={() => setStudentFilter(studentFilter === "incomplete" ? "all" : "incomplete")}
             >
-              <span className="cga-dist-letter" style={{ color: "#777" }}>
+              <span className="cga-dist-letter" style={{ color: "#5f5f5f" }}>
                 Belum Lengkap
               </span>
               <span className="cga-dist-count">{gradeDistribution.incomplete}</span>
@@ -1682,7 +1682,7 @@ export default function CourseGradeAnalysis({
                   {mostDifficultCriteria && (
                     <th className="cga-th" style={{ textAlign: "center", minWidth: "150px" }}>
                       <div>Skor Aspek Tersulit</div>
-                      <div style={{ fontSize: "10px", color: "#c2410c", fontWeight: 500 }}>
+                      <div style={{ fontSize: "11px", color: "#c2410c", fontWeight: 500 }}>
                         {mostDifficultCriteria.judulkriteria} (Max: {mostDifficultCriteria.bobot})
                       </div>
                     </th>
@@ -1700,7 +1700,7 @@ export default function CourseGradeAnalysis({
                   <tr>
                     <td
                       colSpan={mostDifficultCriteria ? 8 : 7}
-                      style={{ textAlign: "center", padding: "40px 16px", color: "#888" }}
+                      style={{ textAlign: "center", padding: "40px 16px", color: "#636363" }}
                     >
                       Tidak ada mahasiswa yang sesuai dengan filter pencarian.
                     </td>
@@ -1746,7 +1746,7 @@ export default function CourseGradeAnalysis({
 
                         <td className="cga-td">
                           <div style={{ fontWeight: 600, color: "#222" }}>{st.nama}</div>
-                          <div style={{ fontSize: "11px", color: "#999" }}>{st.email}</div>
+                          <div style={{ fontSize: "11px", color: "#666666" }}>{st.email}</div>
                         </td>
 
                         <td className="cga-td" style={{ textAlign: "center" }}>
@@ -1762,12 +1762,12 @@ export default function CourseGradeAnalysis({
                               >
                                 {st.totalScore.toFixed(2)}
                               </span>
-                              <div style={{ fontSize: "10px", color: "#888" }}>
+                              <div style={{ fontSize: "11px", color: "#636363" }}>
                                 {st.filledCount}/{criteriaList.length} kriteria
                               </div>
                             </div>
                           ) : (
-                            <span style={{ color: "#ccc" }}>Belum dinilai</span>
+                            <span style={{ color: "#6b6b6b" }}>Belum dinilai</span>
                           )}
                         </td>
 
@@ -1802,12 +1802,12 @@ export default function CourseGradeAnalysis({
                                 >
                                   {hardestItem.score} / {mostDifficultCriteria.bobot}
                                 </span>
-                                <span style={{ fontSize: "10px", color: "#777" }}>
+                                <span style={{ fontSize: "11px", color: "#5f5f5f" }}>
                                   ({Math.round(hardestItem.percent!)}% capaian)
                                 </span>
                               </div>
                             ) : (
-                              <span style={{ color: "#ccc" }}>—</span>
+                              <span style={{ color: "#6b6b6b" }}>—</span>
                             )}
                           </td>
                         )}

@@ -40,18 +40,18 @@ export default async function EvaluationStatusPage() {
         .ed-nav-link.active { color: #111; font-weight: 500; }
         .ed-user { display: flex; align-items: center; gap: 10px; }
         .ed-avatar { width: 30px; height: 30px; border-radius: 50%; background: #141414; color: #efefef; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .ed-email { font-size: 13px; color: #999; }
+        .ed-email { font-size: 13px; color: #666666; }
 
         .ed-body { max-width: 1200px; margin: 0 auto; padding: 48px 40px 80px; }
 
         .ed-header { margin-bottom: 40px; }
         .ed-title { font-family: 'Sora', system-ui, sans-serif; font-size: 30px; font-weight: 600; color: #111; margin-bottom: 8px; }
-        .ed-subtitle { font-size: 14px; color: #aaa; font-weight: 300; }
+        .ed-subtitle { font-size: 14px; color: #6b6b6b; font-weight: 300; }
 
         .ed-logout {
           font-family: 'Sora', system-ui, sans-serif;
           font-size: 13px;
-          color: #999;
+          color: #666666;
           background: none;
           border: 0.5px solid rgba(0,0,0,0.12);
           border-radius: 6px;
@@ -92,8 +92,8 @@ export default async function EvaluationStatusPage() {
 
         <div className="ed-body">
           <div className="ed-header">
-            <h1 className="ed-title">Peer Evaluation Status</h1>
-            <p className="ed-subtitle">Track completion status for group evaluations across all courses.</p>
+            <h1 className="ed-title">Status Evaluasi Rekan</h1>
+            <p className="ed-subtitle">Pantau kelengkapan evaluasi kelompok di semua mata kuliah.</p>
           </div>
 
           <EvaluationDashboard />

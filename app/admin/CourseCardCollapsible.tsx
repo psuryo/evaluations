@@ -104,7 +104,7 @@ export default function CourseCardCollapsible({
                     {student.submitted ? (
                       <span
                         className="badge badge-ok"
-                        style={{ fontSize: 10, padding: '2px 8px' }}
+                        style={{ fontSize: 11, padding: '2px 8px' }}
                       >
                         <span className="badge-dot" />
                         Submitted
@@ -112,7 +112,7 @@ export default function CourseCardCollapsible({
                     ) : (
                       <span
                         className="badge badge-pending"
-                        style={{ fontSize: 10, padding: '2px 8px' }}
+                        style={{ fontSize: 11, padding: '2px 8px' }}
                       >
                         <span className="badge-dot" />
                         Pending
@@ -125,7 +125,7 @@ export default function CourseCardCollapsible({
                   href={`/dashboard?viewAs=${student.nrp}`}
                   style={{
                     fontSize: 11,
-                    color: '#888',
+                    color: '#636363',
                     border: '0.5px solid rgba(0,0,0,0.12)',
                     borderRadius: 5,
                     padding: '3px 8px',
@@ -139,7 +139,7 @@ export default function CourseCardCollapsible({
                   href={`/grade?viewAs=${student.nrp}`}
                   style={{
                     fontSize: 11,
-                    color: '#888',
+                    color: '#636363',
                     border: '0.5px solid rgba(0,0,0,0.12)',
                     borderRadius: 5,
                     padding: '3px 8px',

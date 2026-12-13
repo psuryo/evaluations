@@ -115,7 +115,7 @@ export default function LoginPage() {
 
         .field-label {
           display: block;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 500;
           letter-spacing: 0.07em;
           text-transform: uppercase;
@@ -136,7 +136,7 @@ export default function LoginPage() {
           transition: border-color 0.15s, background 0.15s;
           margin-bottom: 12px;
         }
-        .email-input::placeholder { color: #ccc; }
+        .email-input::placeholder { color: #767676; }
         .email-input:focus {
           border-color: #555;
           background: #fff;
@@ -168,7 +168,7 @@ export default function LoginPage() {
           border: 1px dashed #ea580c;
         }
         .dev-title {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 600;
           text-transform: uppercase;
           letter-spacing: 0.05em;
@@ -211,7 +211,7 @@ export default function LoginPage() {
 
         .hint {
           font-size: 12px;
-          color: #ccc;
+          color: #6b6b6b;
           margin-top: 20px;
           line-height: 1.6;
         }
@@ -231,7 +231,7 @@ export default function LoginPage() {
 
         .aside-desc {
           font-size: 14px;
-          color: #9CA3AF;
+          color: #5b6170;
           line-height: 1.65;
           text-align: center;
           font-family: 'Sora', system-ui, sans-serif;
@@ -252,28 +252,28 @@ export default function LoginPage() {
       <div className="login-page">
         <div className="login-card">
           <div className="login-main">
-            <p className="wordmark">Grade and Evaluations</p>
+            <p className="wordmark">Nilai dan Evaluasi</p>
 
             {status === "sent" ? (
               <>
-                <h1 className="login-heading">Check your inbox</h1>
-                <p className="login-sub">Your link is on its way.</p>
+                <h1 className="login-heading">Cek email Anda</h1>
+                <p className="login-sub">Link masuk sedang dikirim.</p>
                 <div className="success-box">
-                  We sent a sign-in link to <strong>{email}</strong>.
-                  Click the link in your email to continue — no password needed.
+                  Kami telah mengirim link masuk ke <strong>{email}</strong>.
+                  Klik link di email tersebut untuk melanjutkan — tanpa kata sandi.
                 </div>
-                <p className="hint">Didn&apos;t receive it? Check your spam folder.</p>
+                <p className="hint">Belum menerima? Periksa folder spam.</p>
               </>
             ) : (
               <>
-                <h1 className="login-heading">Sign in</h1>
+                <h1 className="login-heading">Masuk</h1>
                 <p className="login-sub">
-                  Enter your campus email and we&apos;ll send you a link to login.
+                  Masukkan email kampus Anda, kami akan mengirimkan link untuk masuk.
                 </p>
 
                 <form onSubmit={handleSubmit}>
                   <label className="field-label" htmlFor="email">
-                    Email address
+                    Alamat email
                   </label>
                   <input
                     id="email"
@@ -290,16 +290,16 @@ export default function LoginPage() {
                     type="submit"
                     disabled={status === "loading"}
                   >
-                    {status === "loading" ? "Sending…" : "Send login link"}
+                    {status === "loading" ? "Mengirim…" : "Kirim link masuk"}
                   </button>
 
                   {status === "error" && (
                     <p className="error-msg">
                       {errorCode === "AccessDenied"
-                        ? "This email is not registered. Use the campus email listed for your course."
+                        ? "Email ini tidak terdaftar. Gunakan email kampus yang terdaftar pada mata kuliah Anda."
                         : errorCode === "EmailSignin"
-                          ? "Could not send the login link. If you requested one recently, check your inbox (and spam) or try again in 15 minutes."
-                          : "Something went wrong. Please try again."}
+                          ? "Link masuk gagal dikirim. Jika Anda baru saja meminta link, periksa inbox (dan folder spam) atau coba lagi dalam 15 menit."
+                          : "Terjadi kesalahan. Silakan coba lagi."}
                     </p>
                   )}
                 </form>
@@ -313,7 +313,7 @@ export default function LoginPage() {
                       disabled={status === "loading" || !email}
                       onClick={() => handleDevLogin()}
                     >
-                      {status === "loading" ? "Signing in…" : email ? `Sign in instantly as ${email}` : "Type an email above to sign in instantly"}
+                      {status === "loading" ? "Masuk…" : email ? `Masuk langsung sebagai ${email}` : "Ketik email di atas untuk masuk langsung"}
                     </button>
                   </div>
                 )}
@@ -324,7 +324,7 @@ export default function LoginPage() {
           <aside className="login-aside">
             <Image
               src="/logowm.png"
-              alt="evaluations logo"
+              alt="Logo Universitas Katolik Widya Mandala Surabaya"
               width={899}
               height={1002}
               className="aside-logo"

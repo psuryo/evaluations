@@ -38,6 +38,7 @@ async function getDashboardStats(nrp: string) {
 
   // Check which submissions are actually COMPLETE by verifying they evaluated all group members
   let completedCount = 0
+  const completedIds = new Set<number>()
   for (const submission of submissions) {
     const group = await prisma.group.findFirst({
       where: {
@@ -84,10 +85,23 @@ async function getDashboardStats(nrp: string) {
     // If all group members evaluated 3 times, mark as complete
     if (allGroupMembersEvaluated) {
       completedCount++
+      if (submission.idkuliah) completedIds.add(submission.idkuliah)
     }
   }
 
   const pendingEvaluations = Math.max(0, totalAssignedCourses - completedCount)
+
+  // Names of the courses still waiting for an evaluation, so the UI can say
+  // exactly what blocks access to grades instead of a silent redirect.
+  const pendingIds = requiresEvalIds.filter((id) => !completedIds.has(id))
+  const pendingCourses =
+    pendingIds.length > 0
+      ? await prisma.kuliah.findMany({
+          where: { idkuliah: { in: pendingIds } },
+          select: { idkuliah: true, matkul: true },
+          orderBy: { idkuliah: "desc" },
+        })
+      : []
 
   return {
     completedSubmissions: completedCount,
@@ -95,6 +109,7 @@ async function getDashboardStats(nrp: string) {
     coursesWithGrades,
     totalAssignedCourses,
     allCourseIds,
+    pendingCourses,
   }
 }
 
@@ -162,7 +177,7 @@ async function getStudentGrades(nrp: string) {
 export default async function Dashboard({
   searchParams,
 }: {
-  searchParams: Promise<{ viewAs?: string }>
+  searchParams: Promise<{ viewAs?: string; notice?: string }>
 }) {
   const session = await getServerSession()
 
@@ -172,7 +187,7 @@ export default async function Dashboard({
 
   const userEmail = session.user?.email ?? ""
   const isAdmin = isAdminEmail(userEmail)
-  const { viewAs } = await searchParams
+  const { viewAs, notice } = await searchParams
   
   // Check for impersonation cookie first, then fall back to viewAs parameter
   const impersonatedEmail = await getImpersonatedEmail(session.user?.email)
@@ -268,7 +283,7 @@ export default async function Dashboard({
 
         .db-email {
           font-size: 13px;
-          color: #999;
+          color: #666666;
         }
 
         .db-body {
@@ -288,7 +303,7 @@ export default async function Dashboard({
 
         .db-subtitle {
           font-size: 14px;
-          color: #aaa;
+          color: #6b6b6b;
           font-weight: 300;
           margin-bottom: 24px;
           line-height: 1.4;
@@ -309,11 +324,11 @@ export default async function Dashboard({
         }
 
         .stat-label {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 500;
           letter-spacing: 0.07em;
           text-transform: uppercase;
-          color: #bbb;
+          color: #6b6b6b;
           margin-bottom: 14px;
         }
 
@@ -330,7 +345,7 @@ export default async function Dashboard({
 
         .stat-sub {
           font-size: 13px;
-          color: #bbb;
+          color: #6b6b6b;
           font-weight: 300;
         }
 
@@ -374,7 +389,7 @@ export default async function Dashboard({
         }
         .db-grades-card-info { display: flex; flex-direction: column; gap: 4px; }
         .db-grades-card-title { font-size: 14px; font-weight: 500; color: #111; }
-        .db-grades-card-sub { font-size: 12px; color: #bbb; font-weight: 300; }
+        .db-grades-card-sub { font-size: 12px; color: #6b6b6b; font-weight: 300; }
 
         .db-grades-btn {
           font-family: 'Sora', system-ui, sans-serif;
@@ -392,7 +407,7 @@ export default async function Dashboard({
 
         .db-grades-locked {
           font-size: 12px;
-          color: #bbb;
+          color: #6b6b6b;
           background: #f5f5f5;
           border: 0.5px solid rgba(0,0,0,0.08);
           border-radius: 6px;
@@ -405,6 +420,29 @@ export default async function Dashboard({
           gap: 6px;
         }
 
+        .db-notice {
+          background: #fff8ec;
+          border: 0.5px solid #e8c96a;
+          border-radius: 10px;
+          padding: 14px 18px;
+          margin-bottom: 24px;
+          font-size: 13px;
+          color: #5c3d00;
+          line-height: 1.6;
+        }
+        .db-notice strong { font-weight: 600; }
+        .db-notice.error { background: #fdf0ef; border-color: #f0b0a8; color: #7a2018; }
+        .db-pending-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .db-pending-chip {
+          font-size: 12px;
+          color: #5c3d00;
+          background: #fff;
+          border: 0.5px solid #e8c96a;
+          border-radius: 99px;
+          padding: 3px 10px;
+          text-decoration: none;
+        }
+        .db-pending-chip:hover { background: #fff3d0; }
         .db-impersonate-banner {
           display: flex;
           align-items: center;
@@ -434,7 +472,7 @@ export default async function Dashboard({
         .db-logout {
           font-family: 'Sora', system-ui, sans-serif;
           font-size: 13px;
-          color: #999;
+          color: #666666;
           background: none;
           border: 0.5px solid rgba(0,0,0,0.12);
           border-radius: 6px;
@@ -470,7 +508,7 @@ export default async function Dashboard({
           font-weight: 600;
           letter-spacing: 0.05em;
           text-transform: uppercase;
-          color: #999;
+          color: #666666;
         }
 
         .grades-table tbody tr {
@@ -507,7 +545,7 @@ export default async function Dashboard({
         .grades-table-empty {
           padding: 32px;
           text-align: center;
-          color: #aaa;
+          color: #6b6b6b;
           font-size: 14px;
         }
 
@@ -563,8 +601,8 @@ export default async function Dashboard({
           .grades-table td::before {
             content: '';
             font-weight: 500;
-            color: #999;
-            font-size: 10px;
+            color: #666666;
+            font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             margin-bottom: 2px;
@@ -641,67 +679,87 @@ export default async function Dashboard({
           {(isImpersonating || viewingAs) && (
             <div className="db-impersonate-banner">
               <span>
-                Viewing dashboard for{" "}
+                Melihat dashboard milik{" "}
                 <strong>{viewingStudent?.nama ?? viewingAs ?? "user"}</strong>{" "}
                 <span style={{ opacity: 0.6, fontFamily: "monospace", fontSize: "12px" }}>({viewingStudent?.nrp})</span>
               </span>
               {isImpersonating ? (
                 <ImpersonationBackButton />
               ) : (
-                <Link href="/admin" className="db-back-link">← Back to admin</Link>
+                <Link href="/admin" className="db-back-link">← Kembali ke admin</Link>
               )}
             </div>
           )}
+          {(notice === "not-registered" || (!nrp && !isAdmin && !viewingAs)) && (
+            <div className="db-notice error" role="alert">
+              <strong>Akun Anda belum terdaftar sebagai mahasiswa.</strong> Email <strong>{userEmail}</strong> tidak
+              ditemukan di daftar peserta mata kuliah. Hubungi dosen pengampu agar email Anda didaftarkan.
+            </div>
+          )}
+          {notice === "grades-locked" && stats.pendingEvaluations > 0 && (
+            <div className="db-notice" role="alert">
+              <strong>Nilai masih terkunci.</strong> Selesaikan evaluasi rekan kelompok untuk mata kuliah berikut
+              agar nilai Anda dapat dilihat:
+              <div className="db-pending-list">
+                {stats.pendingCourses.map((c) => (
+                  <Link key={c.idkuliah} href={`/evaluate/${c.idkuliah}`} className="db-pending-chip">
+                    {c.matkul ?? "Mata kuliah"} →
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4, gap: 12, flexWrap: "wrap" }}>
-            <h1 className="db-title">{isImpersonating || viewingAs ? "Student Dashboard" : "Dashboard"}</h1>
+            <h1 className="db-title">{isImpersonating || viewingAs ? "Dashboard Mahasiswa" : "Dashboard"}</h1>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <Link
                 href={viewingAs ? `/final-grades?viewAs=${viewingAs}` : "/final-grades"}
                 className="db-nav-link"
                 style={{ background: "#fff", color: "#111", border: "0.5px solid rgba(0,0,0,0.14)" }}
               >
-                Final Grades →
+                Nilai Akhir →
               </Link>
-              {!isImpersonating && !viewingAs && <Link href="/evaluate" className="db-nav-link">Start evaluation →</Link>}
+              {!isImpersonating && !viewingAs && <Link href="/evaluate" className="db-nav-link">Mulai evaluasi →</Link>}
             </div>
           </div>
-          <p className="db-subtitle">Group evaluations &amp; grade overview.</p>
+          <p className="db-subtitle">Ringkasan evaluasi kelompok dan nilai Anda.</p>
 
           <div className="stat-grid">
             <div className="stat-card">
-              <p className="stat-label">Courses with grades</p>
+              <p className="stat-label">Mata kuliah bernilai</p>
               <p className="stat-value neutral">{stats.coursesWithGrades}</p>
-              <p className="stat-sub">mata kuliah have scores</p>
+              <p className="stat-sub">mata kuliah sudah dipublikasikan</p>
             </div>
 
             <div className="stat-card">
-              <p className="stat-label">Evaluated</p>
+              <p className="stat-label">Sudah dievaluasi</p>
               <p className="stat-value positive">{stats.completedSubmissions}</p>
               <p className="stat-sub">
                 <span className="stat-dot dot-positive" />
-                of {stats.totalAssignedCourses} courses submitted
+                dari {stats.totalAssignedCourses} mata kuliah
               </p>
             </div>
 
             <div className="stat-card">
-              <p className="stat-label">Not yet evaluated</p>
+              <p className="stat-label">Belum dievaluasi</p>
               <p className="stat-value warning">{stats.pendingEvaluations}</p>
               <p className="stat-sub">
                 <span className="stat-dot dot-warning" />
-                courses still pending
+                mata kuliah menunggu
               </p>
             </div>
           </div>
 
           <div className="db-grades-card">
             <div className="db-grades-card-info">
-              <span className="db-grades-card-title">Your grades</span>
+              <span className="db-grades-card-title">Nilai Anda</span>
               {stats.pendingEvaluations > 0 ? (
                 <span className="db-grades-card-sub">
-                  Complete all evaluations to unlock grades ({stats.pendingEvaluations} remaining)
+                  Nilai terkunci sampai semua evaluasi selesai ({stats.pendingEvaluations} tersisa):{" "}
+                  {stats.pendingCourses.map((c) => c.matkul ?? "Mata kuliah").join(", ")}
                 </span>
               ) : (
-                <span className="db-grades-card-sub">All evaluations submitted — grades are available</span>
+                <span className="db-grades-card-sub">Semua evaluasi sudah dikirim — nilai dapat dilihat</span>
               )}
             </div>
             {stats.pendingEvaluations > 0 ? (
@@ -710,14 +768,14 @@ export default async function Dashboard({
                 className="db-grades-btn"
                 style={{ background: "#c97d10" }}
               >
-                Complete evaluation →
+                Selesaikan evaluasi →
               </Link>
             ) : (
               <Link
                 href={viewingAs ? `/grade?viewAs=${viewingAs}` : "/grade"}
                 className="db-grades-btn"
               >
-                View grades →
+                Lihat nilai →
               </Link>
             )}
           </div>
@@ -727,14 +785,14 @@ export default async function Dashboard({
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
                 <thead className="grades-table-header">
                   <tr>
-                    <th>Course</th>
+                    <th>Mata Kuliah</th>
                     <th>Tugas UTS</th>
                     <th>UTS</th>
                     <th>STS</th>
                     <th>Tugas UAS</th>
                     <th>UAS</th>
                     <th>SAS</th>
-                    <th>Final Grade</th>
+                    <th>Nilai Akhir</th>
                   </tr>
                 </thead>
                 <tbody>

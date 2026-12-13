@@ -30,11 +30,11 @@ export default function EvaluationDashboard() {
   }, [])
 
   if (loading) {
-    return <div className="p-8 text-center text-gray-500">Loading evaluation statistics...</div>
+    return <div className="p-8 text-center text-gray-500">Memuat statistik evaluasi…</div>
   }
 
   if (!stats) {
-    return <div className="p-8 text-center text-red-500">Failed to load data</div>
+    return <div className="p-8 text-center text-red-500">Gagal memuat data. Muat ulang halaman untuk mencoba lagi.</div>
   }
 
   // Group stats by course
@@ -43,7 +43,7 @@ export default function EvaluationDashboard() {
     if (!coursesMap.has(stat.idkuliah)) {
       coursesMap.set(stat.idkuliah, {
         idkuliah: stat.idkuliah,
-        matkul: stat.matkul || "Unknown Course",
+        matkul: stat.matkul || "Mata kuliah tanpa nama",
         evaluators: []
       })
     }
@@ -74,7 +74,7 @@ export default function EvaluationDashboard() {
                 </div>
                 <div className="h-8 w-px bg-gray-200"></div>
                 <div className="text-center">
-                  <div className="text-xs text-gray-500 font-medium uppercase tracking-wider">Done / Total</div>
+                  <div className="text-xs text-gray-500 font-medium uppercase tracking-wider">Selesai / Total</div>
                   <div className="text-lg font-bold text-gray-800">{totalDone} / {totalShouldDo}</div>
                 </div>
               </div>
@@ -85,8 +85,8 @@ export default function EvaluationDashboard() {
                 <thead>
                   <tr className="bg-white border-b border-gray-200 text-xs uppercase tracking-wider text-gray-500 font-semibold">
                     <th className="p-4 pl-6">NRP</th>
-                    <th className="p-4">Name</th>
-                    <th className="p-4 text-center">Done</th>
+                    <th className="p-4">Nama</th>
+                    <th className="p-4 text-center">Selesai</th>
                     <th className="p-4 text-center">Should Do</th>
                     <th className="p-4 pr-6 text-right">Status</th>
                   </tr>
@@ -123,7 +123,7 @@ export default function EvaluationDashboard() {
                           {isComplete ? (
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-semibold">
                               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
-                              Complete
+                              Lengkap
                             </div>
                           ) : (
                             <div className="inline-flex items-center justify-end gap-2 w-full">
@@ -131,7 +131,7 @@ export default function EvaluationDashboard() {
                                 <div className="h-full bg-orange-500 rounded-full" style={{ width: `${Math.min(percentComplete, 100)}%` }}></div>
                               </div>
                               <span className="text-xs font-semibold text-orange-600 w-16 text-right">
-                                {ev.should_do - ev.done_count} missing
+                                {ev.should_do - ev.done_count} kurang
                               </span>
                             </div>
                           )}
@@ -148,8 +148,8 @@ export default function EvaluationDashboard() {
       
       {courses.length === 0 && (
         <div className="text-center p-16 bg-white rounded-xl border border-dashed border-gray-300">
-          <div className="text-gray-500 text-lg font-medium">No evaluation statistics available</div>
-          <div className="text-gray-400 text-sm mt-2">There are no courses with assigned groups yet.</div>
+          <div className="text-gray-500 text-lg font-medium">Belum ada statistik evaluasi</div>
+          <div className="text-gray-600 text-sm mt-2">Belum ada mata kuliah yang memiliki pembagian kelompok.</div>
         </div>
       )}
     </div>

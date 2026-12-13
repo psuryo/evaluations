@@ -27,7 +27,7 @@ export default function ImpersonationBackButton() {
       onMouseEnter={(e) => e.currentTarget.style.background = "#fff3d0"}
       onMouseLeave={(e) => e.currentTarget.style.background = "none"}
     >
-      ← Back to admin
+      ← Kembali ke admin
     </button>
   )
 }
