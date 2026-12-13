@@ -5,6 +5,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter"
 import { prisma } from "@/app/src/lib/prisma"
 import { isAdminEmail } from "@/app/src/lib/admin"
 import {
+  logAuthEvent,
   logLoginFailed,
   logLoginRequested,
   logLoginSuccess,
@@ -14,6 +15,9 @@ import {
 } from "@/app/src/lib/authLog"
 
 const isDev = process.env.NODE_ENV === "development"
+
+const MAGIC_LINK_LIMIT = 3
+const MAGIC_LINK_WINDOW_MS = 15 * 60 * 1000
 
 const baseAdapter = PrismaAdapter(prisma)
 const baseEmailProvider = EmailProvider({
@@ -69,6 +73,25 @@ export const authOptions: NextAuthOptions = {
       server: process.env.EMAIL_SERVER!,
       from: process.env.EMAIL_FROM!,
       async sendVerificationRequest(params) {
+        // Rate limit: max MAGIC_LINK_LIMIT links per email per window.
+        // Backed by auth_logs so it works across serverless instances.
+        const recentSends = await prisma.authLog.count({
+          where: {
+            event: "magic_link_sent",
+            email: params.identifier.trim().toLowerCase(),
+            created_at: { gte: new Date(Date.now() - MAGIC_LINK_WINDOW_MS) },
+          },
+        })
+        if (recentSends >= MAGIC_LINK_LIMIT) {
+          await logAuthEvent({
+            event: "magic_link_rate_limited",
+            email: params.identifier,
+            provider: params.provider.id,
+            metadata: { recentSends, windowMinutes: MAGIC_LINK_WINDOW_MS / 60000 },
+          })
+          throw new Error("Too many login link requests")
+        }
+
         try {
           await baseEmailProvider.sendVerificationRequest(params)
           await logMagicLinkSent({

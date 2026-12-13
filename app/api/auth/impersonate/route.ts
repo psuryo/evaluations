@@ -4,6 +4,7 @@ import { authOptions } from "@/app/src/lib/auth"
 import { prisma } from "@/app/src/lib/prisma"
 import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
+import { logImpersonation } from "@/app/src/lib/authLog"
 
 export async function POST(request: Request) {
   try {
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
 
     const { targetEmail } = await request.json()
 
-    if (!targetEmail) {
+    if (!targetEmail || typeof targetEmail !== "string") {
       return NextResponse.json(
         { error: "targetEmail is required" },
         { status: 400 }
@@ -46,6 +47,12 @@ export async function POST(request: Request) {
       sameSite: "lax",
       maxAge: 60 * 60, // 1 hour
       path: "/",
+    })
+
+    await logImpersonation("start", {
+      adminEmail: session.user.email,
+      targetEmail,
+      metadata: { nrp: targetUser.nrp },
     })
 
     return NextResponse.json({

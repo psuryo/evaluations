@@ -297,7 +297,9 @@ export default function LoginPage() {
                     <p className="error-msg">
                       {errorCode === "AccessDenied"
                         ? "This email is not registered. Use the campus email listed for your course."
-                        : "Something went wrong. Please try again."}
+                        : errorCode === "EmailSignin"
+                          ? "Could not send the login link. If you requested one recently, check your inbox (and spam) or try again in 15 minutes."
+                          : "Something went wrong. Please try again."}
                     </p>
                   )}
                 </form>

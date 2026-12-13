@@ -8,6 +8,9 @@ export type AuthLogEvent =
   | "login_success"
   | "login_failed"
   | "magic_link_expired"
+  | "magic_link_rate_limited"
+  | "impersonate_start"
+  | "impersonate_end"
 
 export interface AuthLogInput {
   event: AuthLogEvent
@@ -86,4 +89,17 @@ export async function logMagicLinkExpired(
   params: Omit<AuthLogInput, "event">
 ): Promise<void> {
   return logAuthEvent({ ...params, event: "magic_link_expired" })
+}
+
+export async function logImpersonation(
+  action: "start" | "end",
+  params: { adminEmail?: string | null; targetEmail?: string | null; metadata?: Prisma.InputJsonValue }
+): Promise<void> {
+  return logAuthEvent({
+    event: action === "start" ? "impersonate_start" : "impersonate_end",
+    email: params.adminEmail,
+    provider: "impersonate",
+    reason: params.targetEmail ? `target=${params.targetEmail.trim().toLowerCase()}` : null,
+    metadata: params.metadata,
+  })
 }
