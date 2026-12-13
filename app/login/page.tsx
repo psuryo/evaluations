@@ -6,6 +6,26 @@ import Image from "next/image"
 
 const isDev = process.env.NODE_ENV === "development"
 
+// Feather-like rays fanning out from behind the crest, echoing its wings.
+// Alternating long and short wedges, drawn in a -100..100 viewBox.
+const RAYS = Array.from({ length: 48 }, (_, i) => {
+  const angle = (i * 360) / 48
+  const long = i % 2 === 0
+  const r0 = 30
+  const r1 = long ? 160 : 110
+  const w0 = 0.35
+  const w1 = long ? 1.1 : 0.7
+  const pt = (r: number, a: number) => {
+    const rad = ((a - 90) * Math.PI) / 180
+    return `${(r * Math.cos(rad)).toFixed(2)},${(r * Math.sin(rad)).toFixed(2)}`
+  }
+  return {
+    points: [pt(r0, angle - w0), pt(r1, angle - w1), pt(r1, angle + w1), pt(r0, angle + w0)].join(" "),
+    long,
+    delay: (i % 12) * 30,
+  }
+})
+
 export default function LoginPage() {
   const [email, setEmail] = useState("")
   const [status, setStatus] = useState<"idle" | "loading" | "sent" | "error">("idle")
@@ -53,288 +73,380 @@ export default function LoginPage() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600&family=Sora:wght@300;400;500;600&display=swap');
 
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        .lg {
+          --red: #7A2340;
+          --red-deep: #611B33;
+          --rose-wash: #7A2340;
+          --on-rose: #FFFFFF;
+          --blue: #0A6FB0;
+          --ink: #2B2522;
+          --ink-soft: #645A55;
+          --paper: #FFFFFF;
+          --line: #D9D2CE;
 
-        .login-page {
           min-height: 100dvh;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background: #f5f4f0;
-          padding: 24px;
+          display: grid;
+          place-items: center;
+          padding: 32px 20px;
+          background: #F2F1F0;
+          color: var(--ink);
           font-family: 'Sora', system-ui, sans-serif;
         }
-
-        .login-card {
-          display: flex;
+        .lg-panel {
           width: 100%;
-          max-width: 740px;
-          min-height: 460px;
-          background: #fff;
-          border-radius: 16px;
+          max-width: 860px;
+          min-height: 520px;
+          display: grid;
+          grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+          background: var(--paper);
+          border-radius: 10px;
           overflow: hidden;
-          border: 0.5px solid rgba(0,0,0,0.08);
-          box-shadow: 0 2px 24px rgba(0,0,0,0.04);
+          border: 1px solid #E2DEDC;
         }
+        .lg *, .lg *::before, .lg *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* ── Left panel ── */
-        .login-main {
-          flex: 1;
-          padding: 52px 48px;
+        /* ── Crest panel ── */
+        .lg-crest {
+          position: relative;
+          overflow: hidden;
+          background: var(--rose-wash);
           display: flex;
           flex-direction: column;
+          align-items: center;
           justify-content: center;
+          gap: 20px;
+          padding: 40px 28px;
+          isolation: isolate;
         }
-
-        .wordmark {
-          font-family: 'Sora', system-ui, sans-serif;
-          font-size: 20px;
-          color: #111;
-          margin-bottom: 52px;
-          letter-spacing: -0.3px;
-        }
-
-        .login-heading {
-          font-family: 'Sora', system-ui, sans-serif;
-          font-size: 32px;
-          font-weight: 600;
-          color: #111;
-          line-height: 1.15;
-          margin-bottom: 8px;
-        }
-
-        .login-sub {
-          font-size: 14px;
-          color: #6B7280;
-          font-weight: 300;
-          margin-bottom: 36px;
-          line-height: 1.5;
-        }
-
-        .field-label {
-          display: block;
-          font-size: 12px;
-          font-weight: 500;
-          letter-spacing: 0.07em;
-          text-transform: uppercase;
-          color: #6B7280;
-          margin-bottom: 8px;
-        }
-
-        .email-input {
+        .lg-rays {
+          position: absolute;
+          inset: 0;
           width: 100%;
-          font-family: inherit;
+          height: 100%;
+          z-index: -1;
+        }
+        .lg-rays polygon {
+          fill: #fff;
+          transform-origin: 0 0;
+          animation: lg-fan 900ms cubic-bezier(.2,.7,.2,1) both;
+        }
+        .lg-rays polygon.short { fill-opacity: .1; }
+        .lg-rays polygon.long  { fill-opacity: .18; }
+        @keyframes lg-fan {
+          from { transform: scale(.25); opacity: 0; }
+          to   { transform: scale(1);   opacity: 1; }
+        }
+        .lg-logo {
+          width: min(170px, 50%);
+          height: auto;
+          filter: drop-shadow(0 6px 18px rgba(58, 26, 34, .28));
+          animation: lg-rise 700ms 150ms cubic-bezier(.2,.7,.2,1) both;
+        }
+        @keyframes lg-rise {
+          from { transform: scale(.94); opacity: 0; }
+          to   { transform: scale(1);   opacity: 1; }
+        }
+        .lg-uni {
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 500;
+          font-size: 17px;
+          line-height: 1.3;
+          color: var(--on-rose);
+          text-align: center;
+          max-width: 18em;
+          text-wrap: balance;
+        }
+
+        /* ── Form side ── */
+        .lg-main {
+          display: flex;
+          align-items: center;
+          padding: 48px clamp(28px, 6vw, 60px);
+        }
+        .lg-form-wrap { width: 100%; max-width: 340px; }
+
+        .lg-app {
+          font-size: 14px;
+          font-weight: 500;
+          color: var(--red);
+          margin-bottom: 28px;
+        }
+        .lg-h1 {
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: 44px;
+          line-height: 1;
+          letter-spacing: -0.015em;
+          margin-bottom: 14px;
+        }
+        .lg-sub {
           font-size: 15px;
-          padding: 12px 14px;
-          border: 0.5px solid rgba(0,0,0,0.15);
-          border-radius: 8px;
-          background: #fafaf8;
-          color: #111;
-          outline: none;
-          transition: border-color 0.15s, background 0.15s;
-          margin-bottom: 12px;
-        }
-        .email-input::placeholder { color: #767676; }
-        .email-input:focus {
-          border-color: #555;
-          background: #fff;
+          line-height: 1.6;
+          font-weight: 300;
+          color: var(--ink-soft);
+          margin-bottom: 28px;
         }
 
-        .send-btn {
-          width: 100%;
-          padding: 13px;
-          font-family: inherit;
+        .lg-label {
+          display: block;
           font-size: 14px;
           font-weight: 500;
-          color: #fff;
-          background: #111;
-          border: none;
-          border-radius: 8px;
-          cursor: pointer;
-          letter-spacing: 0.02em;
-          transition: opacity 0.15s, transform 0.1s;
-        }
-        .send-btn:hover:not(:disabled) { opacity: 0.8; }
-        .send-btn:active:not(:disabled) { transform: scale(0.99); }
-        .send-btn:disabled { opacity: 0.4; cursor: default; }
-
-        .dev-box {
-          margin-top: 20px;
-          padding: 14px;
-          border-radius: 8px;
-          background: #fdf8f6;
-          border: 1px dashed #ea580c;
-        }
-        .dev-title {
-          font-size: 12px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: #c2410c;
           margin-bottom: 8px;
         }
-        .dev-btn {
+        .lg-input {
           width: 100%;
-          padding: 10px;
-          font-family: inherit;
-          font-size: 13px;
+          font: inherit;
+          font-size: 16px;
+          padding: 13px 14px;
+          border: 1px solid var(--line);
+          border-radius: 6px;
+          background: var(--paper);
+          color: var(--ink);
+          margin-bottom: 14px;
+          transition: border-color .15s, box-shadow .15s;
+        }
+        .lg-input::placeholder { color: #8A807B; }
+        .lg-input:hover { border-color: #B9AFAA; }
+        .lg-input:focus {
+          outline: none;
+          border-color: var(--blue);
+          box-shadow: 0 0 0 3px rgba(10, 111, 176, .22);
+        }
+
+        .lg-btn {
+          width: 100%;
+          padding: 14px;
+          font: inherit;
+          font-size: 15px;
           font-weight: 500;
           color: #fff;
-          background: #ea580c;
+          background: var(--red);
           border: none;
           border-radius: 6px;
           cursor: pointer;
-          transition: opacity 0.15s;
+          transition: background .15s;
         }
-        .dev-btn:hover:not(:disabled) { opacity: 0.85; }
-        .dev-btn:disabled { opacity: 0.5; cursor: default; }
+        .lg-btn:hover:not(:disabled) { background: var(--red-deep); }
+        .lg-btn:disabled { opacity: .55; cursor: default; }
+        .lg-btn:focus-visible,
+        .lg-dev-btn:focus-visible {
+          outline: 3px solid var(--blue);
+          outline-offset: 2px;
+        }
 
-        .success-box {
-          background: #f2faf6;
-          border: 0.5px solid #a8d8bc;
-          border-radius: 8px;
-          padding: 16px 18px;
+        .lg-error {
           font-size: 14px;
-          color: #2d6e4e;
-          line-height: 1.6;
-          margin-bottom: 8px;
-        }
-        .success-box strong { font-weight: 500; }
-
-        .error-msg {
-          font-size: 13px;
-          color: #c0392b;
-          margin-top: 8px;
+          line-height: 1.55;
+          color: var(--red-deep);
+          margin-top: 14px;
+          padding-left: 12px;
+          border-left: 3px solid var(--red);
         }
 
-        .hint {
-          font-size: 12px;
-          color: #6b6b6b;
-          margin-top: 20px;
-          line-height: 1.6;
-        }
-
-        /* ── Right panel ── */
-        .login-aside {
-          width: 196px;
-          background: #141414;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-          padding: 28px;
-          gap: 20px;
-        }
-
-        .aside-desc {
-          font-size: 14px;
-          color: #5b6170;
+        .lg-sent {
+          font-size: 15px;
           line-height: 1.65;
-          text-align: center;
-          font-family: 'Sora', system-ui, sans-serif;
+          padding: 18px 20px;
+          border-radius: 6px;
+          background: #F3F8FC;
+          border-left: 3px solid var(--blue);
+        }
+        .lg-sent strong { font-weight: 600; word-break: break-all; }
+        .lg-hint {
+          font-size: 14px;
+          line-height: 1.6;
+          color: var(--ink-soft);
+          margin-top: 20px;
+        }
+        .lg-link {
+          font: inherit;
+          color: var(--blue);
+          background: none;
+          border: none;
+          padding: 0;
+          cursor: pointer;
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
+        .lg-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 2px; }
+
+        .lg-dev {
+          margin-top: 28px;
+          padding: 14px;
+          border-radius: 6px;
+          border: 1px dashed var(--blue);
+        }
+        .lg-dev-title {
+          font-size: 13px;
+          font-weight: 500;
+          color: var(--blue);
+          margin-bottom: 10px;
+        }
+        .lg-dev-btn {
+          width: 100%;
+          padding: 10px;
+          font: inherit;
+          font-size: 13px;
+          font-weight: 500;
+          color: #fff;
+          background: var(--blue);
+          border: none;
+          border-radius: 5px;
+          cursor: pointer;
+        }
+        .lg-dev-btn:disabled { opacity: .5; cursor: default; }
+
+        @media (max-width: 760px) {
+          .lg { padding: 0; place-items: stretch; background: var(--paper); }
+          .lg-panel {
+            max-width: none;
+            min-height: 100dvh;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto 1fr;
+            border: none;
+            border-radius: 0;
+          }
+          .lg-crest {
+            flex-direction: row;
+            justify-content: flex-start;
+            gap: 18px;
+            padding: 22px 24px;
+          }
+          .lg-logo { width: 64px; }
+          .lg-uni { font-size: 16px; text-align: left; }
+          .lg-main { align-items: flex-start; padding: 40px 24px 56px; }
+          .lg-app { margin-bottom: 24px; }
+          .lg-h1 { font-size: 40px; }
         }
 
-        .aside-logo {
-        width: 70%;
-        height: auto;        /* keeps proportions */
-        object-fit: contain;
-        }
-
-        @media (max-width: 580px) {
-          .login-aside { display: none; }
-          .login-main { padding: 40px 28px; }
+        @media (prefers-reduced-motion: reduce) {
+          .lg-rays polygon, .lg-logo { animation: none; }
         }
       `}</style>
 
-      <div className="login-page">
-        <div className="login-card">
-          <div className="login-main">
-            <p className="wordmark">Nilai dan Evaluasi</p>
+      <div className="lg">
+        <div className="lg-panel">
+        <aside className="lg-crest">
+          <svg
+            className="lg-rays"
+            viewBox="-100 -100 200 200"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+          >
+            <defs>
+              <radialGradient id="lg-fade" cx="0" cy="0" r="120" gradientUnits="userSpaceOnUse">
+                <stop offset="0.25" stopColor="#fff" stopOpacity="1" />
+                <stop offset="1" stopColor="#fff" stopOpacity="0" />
+              </radialGradient>
+              <mask id="lg-mask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="400" height="400">
+                <rect x="-200" y="-200" width="400" height="400" fill="url(#lg-fade)" />
+              </mask>
+            </defs>
+            <g mask="url(#lg-mask)">
+            {RAYS.map((r, i) => (
+              <polygon
+                key={i}
+                points={r.points}
+                className={r.long ? "long" : "short"}
+                style={{ animationDelay: `${r.delay}ms` }}
+              />
+            ))}
+            </g>
+          </svg>
+          <Image
+            src="/logowm.png"
+            alt="Logo Universitas Katolik Widya Mandala Surabaya"
+            width={899}
+            height={1002}
+            className="lg-logo"
+            priority
+          />
+          <p className="lg-uni">Universitas Katolik Widya Mandala Surabaya</p>
+        </aside>
+
+        <main className="lg-main">
+          <div className="lg-form-wrap">
+            <p className="lg-app">Nilai dan Evaluasi</p>
 
             {status === "sent" ? (
               <>
-                <h1 className="login-heading">Cek email Anda</h1>
-                <p className="login-sub">Link masuk sedang dikirim.</p>
-                <div className="success-box">
-                  Kami telah mengirim link masuk ke <strong>{email}</strong>.
-                  Klik link di email tersebut untuk melanjutkan — tanpa kata sandi.
+                <h1 className="lg-h1">Cek email Anda</h1>
+                <p className="lg-sub">Link masuk sudah dikirim. Tidak perlu kata sandi.</p>
+                <div className="lg-sent" role="status">
+                  Buka email yang kami kirim ke <strong>{email}</strong>, lalu klik link di dalamnya
+                  untuk masuk.
                 </div>
-                <p className="hint">Belum menerima? Periksa folder spam.</p>
+                <p className="lg-hint">
+                  Belum ada di inbox? Periksa folder spam, atau{" "}
+                  <button type="button" className="lg-link" onClick={() => setStatus("idle")}>
+                    gunakan email lain
+                  </button>
+                  .
+                </p>
               </>
             ) : (
               <>
-                <h1 className="login-heading">Masuk</h1>
-                <p className="login-sub">
-                  Masukkan email kampus Anda, kami akan mengirimkan link untuk masuk.
+                <h1 className="lg-h1">Masuk</h1>
+                <p className="lg-sub">
+                  Masukkan email kampus Anda. Kami akan mengirim link untuk masuk, tanpa kata sandi.
                 </p>
 
                 <form onSubmit={handleSubmit}>
-                  <label className="field-label" htmlFor="email">
-                    Alamat email
+                  <label className="lg-label" htmlFor="email">
+                    Email kampus
                   </label>
                   <input
                     id="email"
-                    className="email-input"
+                    className="lg-input"
                     type="email"
-                    placeholder="student@ukwms.ac.id"
+                    placeholder="nama@ukwms.ac.id"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     autoComplete="email"
+                    aria-invalid={status === "error" || undefined}
+                    aria-describedby={status === "error" ? "login-error" : undefined}
                     required
                   />
-                  <button
-                    className="send-btn"
-                    type="submit"
-                    disabled={status === "loading"}
-                  >
-                    {status === "loading" ? "Mengirim…" : "Kirim link masuk"}
+                  <button className="lg-btn" type="submit" disabled={status === "loading"}>
+                    {status === "loading" ? "Mengirim link…" : "Kirim link masuk"}
                   </button>
 
                   {status === "error" && (
-                    <p className="error-msg">
+                    <p id="login-error" className="lg-error" role="alert">
                       {errorCode === "AccessDenied"
                         ? "Email ini tidak terdaftar. Gunakan email kampus yang terdaftar pada mata kuliah Anda."
                         : errorCode === "EmailSignin"
-                          ? "Link masuk gagal dikirim. Jika Anda baru saja meminta link, periksa inbox (dan folder spam) atau coba lagi dalam 15 menit."
-                          : "Terjadi kesalahan. Silakan coba lagi."}
+                          ? "Link masuk gagal dikirim. Jika Anda baru saja meminta link, periksa inbox dan folder spam, atau coba lagi dalam 15 menit."
+                          : "Link masuk gagal dikirim. Periksa koneksi Anda, lalu coba lagi."}
                     </p>
                   )}
                 </form>
 
                 {isDev && (
-                  <div className="dev-box">
-                    <p className="dev-title">⚡ Localhost Dev: Bypass Magic Link</p>
+                  <div className="lg-dev">
+                    <p className="lg-dev-title">Mode pengembangan: masuk tanpa link email</p>
                     <button
                       type="button"
-                      className="dev-btn"
+                      className="lg-dev-btn"
                       disabled={status === "loading" || !email}
                       onClick={() => handleDevLogin()}
                     >
-                      {status === "loading" ? "Masuk…" : email ? `Masuk langsung sebagai ${email}` : "Ketik email di atas untuk masuk langsung"}
+                      {status === "loading"
+                        ? "Masuk…"
+                        : email
+                          ? `Masuk langsung sebagai ${email}`
+                          : "Ketik email di atas untuk masuk langsung"}
                     </button>
                   </div>
                 )}
               </>
             )}
           </div>
-
-          <aside className="login-aside">
-            <Image
-              src="/logowm.png"
-              alt="Logo Universitas Katolik Widya Mandala Surabaya"
-              width={899}
-              height={1002}
-              className="aside-logo"
-              priority
-            />
-            <p className="aside-desc">Universitas Katolik Widya Mandala Surabaya</p>
-          </aside>
+        </main>
         </div>
       </div>
     </>
   )
 }
-

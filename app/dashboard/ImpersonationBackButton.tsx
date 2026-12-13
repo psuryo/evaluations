@@ -2,12 +2,20 @@
 
 import { useRouter } from "next/navigation"
 
-export default function ImpersonationBackButton() {
+export default function ImpersonationBackButton({ className }: { className?: string }) {
   const router = useRouter()
 
   const handleBack = async () => {
     await fetch("/api/auth/impersonate/exit", { method: "POST" })
     router.push("/admin")
+  }
+
+  if (className) {
+    return (
+      <button type="button" onClick={handleBack} className={className}>
+        Kembali ke admin
+      </button>
+    )
   }
 
   return (

@@ -3,9 +3,8 @@ import { getServerSession } from "next-auth"
 import { redirect } from "next/navigation"
 import { prisma } from "@/app/src/lib/prisma"
 import Link from "next/link"
-import LogoutButton from "./LogoutButton"
+import AppHeader from "@/app/src/components/AppHeader"
 import { getImpersonatedEmail } from "@/app/src/lib/impersonate"
-import ImpersonationBackButton from "./ImpersonationBackButton"
 
 async function getDashboardStats(nrp: string) {
   // Only courses where the student has an actual group_id require evaluation
@@ -196,6 +195,7 @@ export default async function Dashboard({
   
   let nrp: string | null = null
   let viewingStudent: { nrp: string; nama: string | null } | null = null
+  let ownName: string | null = null
 
   if (impersonatedEmail) {
     // Using impersonation cookie
@@ -215,9 +215,10 @@ export default async function Dashboard({
     // Normal user view
     const student = await prisma.userNilai.findUnique({
       where: { email: userEmail },
-      select: { nrp: true },
+      select: { nrp: true, nama: true },
     })
     nrp = student?.nrp ?? null
+    ownName = student?.nama ?? null
   }
 
   // Define viewingAs for JSX: either the impersonated/legacy viewed NRP or null
@@ -225,596 +226,359 @@ export default async function Dashboard({
 
   const stats = await getDashboardStats(nrp ?? "")
   const studentGrades = await getStudentGrades(nrp ?? "")
-  const userInitial = userEmail.charAt(0).toUpperCase()
+
+  const isViewing = isImpersonating || !!viewingAs
+  const withViewAs = (href: string) => (viewingAs ? `${href}${href.includes("?") ? "&" : "?"}viewAs=${viewingAs}` : href)
+  const notRegistered = notice === "not-registered" || (!nrp && !isAdmin && !viewingAs)
+  const adminWithoutRecord = !nrp && isAdmin && !isViewing
+  const displayName = isViewing ? viewingStudent?.nama : ownName
+  const { totalAssignedCourses: total, completedSubmissions: done, pendingEvaluations: pending } = stats
+
+  let headline: string
+  if (pending > 0) {
+    headline =
+      pending === 1
+        ? "Tinggal satu evaluasi kelompok lagi sebelum nilai Anda bisa dilihat."
+        : `Tinggal ${pending} evaluasi kelompok lagi sebelum nilai Anda bisa dilihat.`
+  } else if (total > 0) {
+    headline = "Semua evaluasi kelompok sudah selesai. Nilai Anda bisa dilihat."
+  } else {
+    headline = "Tidak ada evaluasi kelompok yang perlu diisi. Nilai Anda bisa dilihat."
+  }
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600&family=Sora:wght@300;400;500;600&display=swap');
 
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        .db {
+          --red: #7A2340;
+          --red-deep: #611B33;
+          --blue: #0A6FB0;
+          --blue-tint: #EAF2F9;
+          --ink: #2B2522;
+          --ink-soft: #645A55;
+          --paper: #FFFFFF;
+          --ground: #F2F1F0;
+          --line: #E2DEDC;
+          --line-strong: #CFC8C3;
 
-        .db-root {
           min-height: 100dvh;
-          background: #f5f4f0;
+          background: var(--ground);
+          color: var(--ink);
           font-family: 'Sora', system-ui, sans-serif;
-          color: #111;
         }
+        .db *, .db *::before, .db *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        .db a { color: inherit; }
+        .db :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
 
-        .db-topbar {
-          background: #fff;
-          border-bottom: 0.5px solid rgba(0,0,0,0.08);
-          padding: 0 40px;
-          height: 56px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          position: sticky;
-          top: 0;
-          z-index: 10;
-        }
-
-        .db-wordmark {
-          font-family: 'Sora', system-ui, sans-serif;
-          font-size: 19px;
-          color: #111;
-          letter-spacing: -0.3px;
-        }
-
-        .db-user {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .db-avatar {
-          width: 30px;
-          height: 30px;
-          border-radius: 50%;
-          background: #141414;
-          color: #efefef;
-          font-size: 12px;
-          font-weight: 500;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-
-        .db-email {
-          font-size: 13px;
-          color: #666666;
-        }
-
+        /* ── Body ── */
         .db-body {
-          max-width: 860px;
-          margin: 0 auto;
-          padding: 48px 40px 80px;
+          max-width: 1120px;
+          padding: 56px 40px 80px;
         }
 
-        .db-title {
-          font-family: 'Sora', system-ui, sans-serif;
-          font-size: 30px;
-          font-weight: 600;
-          color: #111;
-          margin-bottom: 4px;
-          line-height: 1.2;
-        }
-
-        .db-subtitle {
+        /* Status: the one loud thing on the page */
+        .db-status { max-width: 720px; margin-bottom: 64px; }
+        .db-hello { font-size: 15px; color: var(--ink-soft); margin-bottom: 12px; }
+        .db-locked {
           font-size: 14px;
-          color: #6b6b6b;
-          font-weight: 300;
-          margin-bottom: 24px;
-          line-height: 1.4;
-        }
-
-        .stat-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 12px;
-          margin-bottom: 24px;
-        }
-
-        .stat-card {
-          background: #fff;
-          border: 0.5px solid rgba(0,0,0,0.07);
-          border-radius: 12px;
-          padding: 24px 26px 22px;
-        }
-
-        .stat-label {
-          font-size: 12px;
           font-weight: 500;
-          letter-spacing: 0.07em;
-          text-transform: uppercase;
-          color: #6b6b6b;
-          margin-bottom: 14px;
+          color: var(--red-deep);
+          padding-left: 12px;
+          border-left: 3px solid var(--red);
+          margin-bottom: 18px;
         }
-
-        .stat-value {
-          font-family: 'Sora', system-ui, sans-serif;
-          font-size: 48px;
-          line-height: 1;
-          margin-bottom: 6px;
+        .db-headline {
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: clamp(30px, 4.4vw, 44px);
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          text-wrap: balance;
         }
-
-        .stat-value.neutral  { color: #111; }
-        .stat-value.positive { color: #1f6b45; }
-        .stat-value.warning  { color: #a05a00; }
-
-        .stat-sub {
-          font-size: 13px;
-          color: #6b6b6b;
-          font-weight: 300;
+        .db-lede {
+          font-size: 15px;
+          line-height: 1.65;
+          color: var(--ink-soft);
+          margin-top: 16px;
+          max-width: 34em;
         }
+        .db-lede strong { color: var(--ink); font-weight: 600; word-break: break-all; }
 
-        .stat-dot {
-          display: inline-block;
-          width: 7px;
-          height: 7px;
-          border-radius: 50%;
-          margin-right: 6px;
-          vertical-align: middle;
-          position: relative;
-          top: -1px;
-        }
+        .db-meter { margin-top: 28px; }
+        .db-meter-track { display: flex; gap: 4px; max-width: 420px; }
+        .db-meter-seg { flex: 1; height: 8px; border-radius: 2px; background: var(--line-strong); }
+        .db-meter-seg.done { background: var(--red); }
+        .db-meter-text { font-size: 13px; color: var(--ink-soft); margin-top: 10px; font-variant-numeric: tabular-nums; }
 
-        .dot-positive { background: #2d8a5e; }
-        .dot-warning  { background: #c97d10; }
-
-        .db-nav-link {
-          font-family: 'Sora', system-ui, sans-serif;
-          font-size: 13px;
-          font-weight: 500;
-          color: #fff;
-          background: #111;
-          border-radius: 6px;
-          padding: 6px 14px;
-          text-decoration: none;
-          transition: opacity 0.15s;
-        }
-        .db-nav-link:hover { opacity: 0.8; }
-
-        .db-grades-card {
-          margin-top: 20px;
-          background: #fff;
-          border: 0.5px solid rgba(0,0,0,0.07);
-          border-radius: 12px;
-          padding: 20px 24px;
+        .db-todo { list-style: none; margin-top: 28px; border-top: 1px solid var(--line-strong); }
+        .db-todo li { border-bottom: 1px solid var(--line-strong); }
+        .db-todo a {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 16px;
-        }
-        .db-grades-card-info { display: flex; flex-direction: column; gap: 4px; }
-        .db-grades-card-title { font-size: 14px; font-weight: 500; color: #111; }
-        .db-grades-card-sub { font-size: 12px; color: #6b6b6b; font-weight: 300; }
-
-        .db-grades-btn {
-          font-family: 'Sora', system-ui, sans-serif;
-          font-size: 13px;
-          font-weight: 500;
-          color: #fff;
-          background: #111;
-          border-radius: 6px;
-          padding: 6px 14px;
-          text-decoration: none;
-          white-space: nowrap;
-          flex-shrink: 0;
-        }
-        .db-grades-btn:hover { opacity: 0.8; }
-
-        .db-grades-locked {
-          font-size: 12px;
-          color: #6b6b6b;
-          background: #f5f5f5;
-          border: 0.5px solid rgba(0,0,0,0.08);
-          border-radius: 6px;
-          padding: 6px 14px;
-          white-space: nowrap;
-          flex-shrink: 0;
-          cursor: not-allowed;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-
-        .db-notice {
-          background: #fff8ec;
-          border: 0.5px solid #e8c96a;
-          border-radius: 10px;
-          padding: 14px 18px;
-          margin-bottom: 24px;
-          font-size: 13px;
-          color: #5c3d00;
-          line-height: 1.6;
-        }
-        .db-notice strong { font-weight: 600; }
-        .db-notice.error { background: #fdf0ef; border-color: #f0b0a8; color: #7a2018; }
-        .db-pending-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-        .db-pending-chip {
-          font-size: 12px;
-          color: #5c3d00;
-          background: #fff;
-          border: 0.5px solid #e8c96a;
-          border-radius: 99px;
-          padding: 3px 10px;
+          padding: 16px 4px;
           text-decoration: none;
         }
-        .db-pending-chip:hover { background: #fff3d0; }
-        .db-impersonate-banner {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          background: #fff8ec;
-          border: 0.5px solid #e8c96a;
-          border-radius: 10px;
-          padding: 12px 18px;
-          margin-bottom: 28px;
-          font-size: 13px;
-          color: #7a5200;
-        }
-        .db-impersonate-banner strong { font-weight: 600; }
-        .db-back-link {
-          font-size: 12px;
-          color: #7a5200;
-          text-decoration: none;
-          border: 0.5px solid #e8c96a;
-          border-radius: 6px;
-          padding: 4px 10px;
-          white-space: nowrap;
-          flex-shrink: 0;
-        }
-        .db-back-link:hover { background: #fff3d0; }
-
-        .db-logout {
-          font-family: 'Sora', system-ui, sans-serif;
-          font-size: 13px;
-          color: #666666;
-          background: none;
-          border: 0.5px solid rgba(0,0,0,0.12);
-          border-radius: 6px;
-          padding: 5px 12px;
-          cursor: pointer;
-          transition: color 0.15s, border-color 0.15s;
-        }
-        .db-logout:hover { color: #111; border-color: rgba(0,0,0,0.3); }
-
-        .grades-table {
-          margin-top: 36px;
-          background: #fff;
-          border: 0.5px solid rgba(0,0,0,0.07);
-          border-radius: 12px;
-          overflow: hidden;
-        }
-
-        .grades-table-header {
-          background: #f9f8f5;
-          border-bottom: 0.5px solid rgba(0,0,0,0.07);
-        }
-
-        .grades-table-header tr {
-          display: grid;
-          grid-template-columns: 1.5fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr;
-          gap: 0;
-        }
-
-        .grades-table-header th {
-          padding: 14px 12px;
-          text-align: left;
-          font-size: 12px;
-          font-weight: 600;
-          letter-spacing: 0.05em;
-          text-transform: uppercase;
-          color: #666666;
-        }
-
-        .grades-table tbody tr {
-          display: grid;
-          grid-template-columns: 1.5fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr;
-          gap: 0;
-          border-bottom: 0.5px solid rgba(0,0,0,0.05);
-        }
-
-        .grades-table tbody tr:last-child {
-          border-bottom: none;
-        }
-
-        .grades-table td {
-          padding: 14px 12px;
-          font-size: 13px;
-          color: #333;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .grades-table td:first-child {
-          white-space: normal;
-          max-width: 200px;
-        }
-
-        .grades-table .numeric {
-          text-align: left;
-          font-family: 'Monaco', 'Courier', monospace;
-          font-size: 12px;
-        }
-
-        .grades-table-empty {
-          padding: 32px;
-          text-align: center;
-          color: #6b6b6b;
+        .db-todo-name { font-size: 16px; font-weight: 500; }
+        .db-todo-act {
           font-size: 14px;
+          font-weight: 500;
+          color: var(--red);
+          white-space: nowrap;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+          text-decoration-color: rgba(122, 35, 64, .35);
+        }
+        .db-todo a:hover .db-todo-act { text-decoration-color: var(--red); }
+        .db-todo a:hover { background: rgba(255,255,255,.6); }
+
+        .db-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+        .db-btn {
+          display: inline-block;
+          font-size: 15px;
+          font-weight: 500;
+          text-decoration: none;
+          padding: 12px 20px;
+          border-radius: 6px;
+          border: 1px solid transparent;
+        }
+        .db .db-btn.primary { background: var(--red); color: #fff; }
+        .db .db-btn.primary:hover { background: var(--red-deep); }
+        .db .db-btn.secondary { background: var(--paper); color: var(--ink); border-color: var(--line-strong); }
+        .db .db-btn.secondary:hover { border-color: var(--ink-soft); }
+
+        /* ── Grade sheet ── */
+        .db-sheet {
+          background: var(--paper);
+          border: 1px solid var(--line);
+          border-radius: 8px;
+          padding: 28px 28px 8px;
+        }
+        .db-sheet-head {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 16px;
+          flex-wrap: wrap;
+          margin-bottom: 20px;
+        }
+        .db-h2 {
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: 26px;
+          line-height: 1.2;
+        }
+        .db-scroll { overflow-x: auto; margin: 0 -28px; padding: 0 28px; }
+        .db-table {
+          width: 100%;
+          min-width: 680px;
+          border-collapse: collapse;
+          font-size: 14px;
+        }
+        .db-table th {
+          font-weight: 500;
+          color: var(--ink-soft);
+          text-align: right;
+          padding: 6px 10px;
+          white-space: nowrap;
+        }
+        .db-table thead tr:first-child th { font-size: 13px; color: var(--ink); padding-bottom: 2px; }
+        .db-table thead tr:first-child th.grp { text-align: center; border-bottom: 2px solid var(--line-strong); }
+        .db-table thead tr:last-child th { font-size: 13px; padding-top: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line-strong); }
+        .db-table th.course, .db-table td.course { text-align: left; padding-left: 0; }
+        .db-table th.sum, .db-table td.sum { color: var(--ink); font-weight: 600; }
+        .db-table th.gap, .db-table td.gap { width: 14px; padding: 0; }
+        .db-table th.final { color: var(--ink); }
+        .db-table td {
+          padding: 14px 10px;
+          text-align: right;
+          border-bottom: 1px solid var(--line);
+          font-variant-numeric: tabular-nums;
+        }
+        .db-table tbody tr:last-child td { border-bottom: none; }
+        .db-table td.course { font-weight: 500; min-width: 180px; }
+        .db-table td.final {
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: 19px;
+          font-variant-numeric: lining-nums tabular-nums;
+          padding-right: 0;
+        }
+        .db-table th.final { padding-right: 0; }
+        .db-table th.course, .db-table td.course {
+          position: sticky;
+          left: 0;
+          background: var(--paper);
         }
 
         @media (max-width: 640px) {
-          .stat-grid { grid-template-columns: 1fr; margin-bottom: 20px; }
-          .db-body { padding: 28px 20px 60px; }
-          .db-topbar { padding: 0 20px; }
-          .db-email { display: none; }
-          
-          .grades-table {
-            margin-top: 20px;
-            border-radius: 12px;
-            overflow: hidden;
-          }
-          
-          .grades-table-header {
-            display: none;
-          }
-          
-          .grades-table tbody tr {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            column-gap: 12px;
-            row-gap: 8px;
-            padding: 16px;
-            border-bottom: 1px solid rgba(0,0,0,0.07);
-            align-content: start;
-          }
-          
-          .grades-table tbody tr:last-child {
-            border-bottom: none;
-          }
-          
-          .grades-table td {
-            display: flex;
-            flex-direction: column;
-            padding: 0;
-            font-size: 12px;
-            white-space: normal;
-            overflow: visible;
-          }
-          
-          .grades-table td:first-child {
-            grid-column: 1 / -1;
-            font-weight: 600;
-            color: #111;
-            font-size: 13px;
-            margin-bottom: 8px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-          }
-          
-          .grades-table td::before {
-            content: '';
-            font-weight: 500;
-            color: #666666;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 2px;
-          }
-          
-          .grades-table tbody tr td:nth-child(2)::before { content: 'Tugas UTS'; }
-          .grades-table tbody tr td:nth-child(3)::before { content: 'UTS'; }
-          .grades-table tbody tr td:nth-child(4)::before { content: 'STS'; }
-          .grades-table tbody tr td:nth-child(5)::before { content: 'Tugas UAS'; }
-          .grades-table tbody tr td:nth-child(6)::before { content: 'UAS'; }
-          .grades-table tbody tr td:nth-child(7)::before { content: 'SAS'; }
-          .grades-table tbody tr td:nth-child(8)::before { content: 'Final Grade'; font-weight: 600; }
-          
-          .grades-table .numeric {
-            color: #333;
-            font-family: 'Monaco', 'Courier', monospace;
-            font-size: 13px;
-          }
-          
-          .db-grades-card {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 12px;
-          }
-          
-          .db-grades-card-info {
-            gap: 6px;
-          }
-          
-          .db-grades-btn,
-          .db-grades-locked {
-            width: 100%;
-            text-align: center;
-            justify-self: stretch;
-          }
-          
-          .db-impersonate-banner {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-          }
+          .db-body { padding: 36px 16px 56px; }
+          .db-status { margin-bottom: 44px; }
+          .db-sheet { padding: 22px 16px 4px; border-radius: 6px; }
+          .db-scroll { margin: 0 -16px; padding: 0 16px; }
         }
       `}</style>
 
-      <div className="db-root">
-        <header className="db-topbar">
-          <p className="db-wordmark">evaluations</p>
-          <div className="db-user">
-            {isAdmin && (
-              <Link
-                href="/admin/kuliah"
-                style={{
-                  fontSize: "12px",
-                  color: "#111",
-                  background: "#f4f3ef",
-                  border: "0.5px solid rgba(0,0,0,0.15)",
-                  borderRadius: "6px",
-                  padding: "5px 12px",
-                  textDecoration: "none",
-                  fontWeight: 600,
-                  marginRight: "4px",
-                }}
-              >
-                Panel Dosen / Admin →
-              </Link>
-            )}
-            <span className="db-email">{userEmail}</span>
-            <div className="db-avatar">{userInitial}</div>
-            <LogoutButton />
-          </div>
-        </header>
+      <div className="db">
+        <AppHeader
+          email={userEmail}
+          name={ownName}
+          isAdmin={isAdmin}
+          viewing={
+            isViewing
+              ? {
+                  name: viewingStudent?.nama ?? viewingAs ?? "mahasiswa",
+                  nrp: viewingStudent?.nrp,
+                  impersonating: isImpersonating,
+                }
+              : null
+          }
+        />
 
-        <div className="db-body">
-          {(isImpersonating || viewingAs) && (
-            <div className="db-impersonate-banner">
-              <span>
-                Melihat dashboard milik{" "}
-                <strong>{viewingStudent?.nama ?? viewingAs ?? "user"}</strong>{" "}
-                <span style={{ opacity: 0.6, fontFamily: "monospace", fontSize: "12px" }}>({viewingStudent?.nrp})</span>
-              </span>
-              {isImpersonating ? (
-                <ImpersonationBackButton />
-              ) : (
-                <Link href="/admin" className="db-back-link">← Kembali ke admin</Link>
-              )}
-            </div>
-          )}
-          {(notice === "not-registered" || (!nrp && !isAdmin && !viewingAs)) && (
-            <div className="db-notice error" role="alert">
-              <strong>Akun Anda belum terdaftar sebagai mahasiswa.</strong> Email <strong>{userEmail}</strong> tidak
-              ditemukan di daftar peserta mata kuliah. Hubungi dosen pengampu agar email Anda didaftarkan.
-            </div>
-          )}
-          {notice === "grades-locked" && stats.pendingEvaluations > 0 && (
-            <div className="db-notice" role="alert">
-              <strong>Nilai masih terkunci.</strong> Selesaikan evaluasi rekan kelompok untuk mata kuliah berikut
-              agar nilai Anda dapat dilihat:
-              <div className="db-pending-list">
-                {stats.pendingCourses.map((c) => (
-                  <Link key={c.idkuliah} href={`/evaluate/${c.idkuliah}`} className="db-pending-chip">
-                    {c.matkul ?? "Mata kuliah"} →
-                  </Link>
-                ))}
+        <main className="db-body">
+          {notRegistered ? (
+            <section className="db-status" role="alert">
+              <h1 className="db-headline">Email ini belum terdaftar sebagai mahasiswa.</h1>
+              <p className="db-lede">
+                <strong>{userEmail}</strong> tidak ada di daftar peserta mata kuliah. Minta dosen pengampu
+                mendaftarkan email ini, lalu masuk lagi.
+              </p>
+            </section>
+          ) : adminWithoutRecord ? (
+            <section className="db-status">
+              <h1 className="db-headline">Akun ini tidak punya data mahasiswa.</h1>
+              <p className="db-lede">Kelola mata kuliah, kelompok, dan nilai dari panel dosen dan admin.</p>
+              <div className="db-actions">
+                <Link href="/admin/kuliah" className="db-btn primary">
+                  Buka panel dosen dan admin
+                </Link>
               </div>
-            </div>
-          )}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4, gap: 12, flexWrap: "wrap" }}>
-            <h1 className="db-title">{isImpersonating || viewingAs ? "Dashboard Mahasiswa" : "Dashboard"}</h1>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Link
-                href={viewingAs ? `/final-grades?viewAs=${viewingAs}` : "/final-grades"}
-                className="db-nav-link"
-                style={{ background: "#fff", color: "#111", border: "0.5px solid rgba(0,0,0,0.14)" }}
-              >
-                Nilai Akhir →
-              </Link>
-              {!isImpersonating && !viewingAs && <Link href="/evaluate" className="db-nav-link">Mulai evaluasi →</Link>}
-            </div>
-          </div>
-          <p className="db-subtitle">Ringkasan evaluasi kelompok dan nilai Anda.</p>
-
-          <div className="stat-grid">
-            <div className="stat-card">
-              <p className="stat-label">Mata kuliah bernilai</p>
-              <p className="stat-value neutral">{stats.coursesWithGrades}</p>
-              <p className="stat-sub">mata kuliah sudah dipublikasikan</p>
-            </div>
-
-            <div className="stat-card">
-              <p className="stat-label">Sudah dievaluasi</p>
-              <p className="stat-value positive">{stats.completedSubmissions}</p>
-              <p className="stat-sub">
-                <span className="stat-dot dot-positive" />
-                dari {stats.totalAssignedCourses} mata kuliah
-              </p>
-            </div>
-
-            <div className="stat-card">
-              <p className="stat-label">Belum dievaluasi</p>
-              <p className="stat-value warning">{stats.pendingEvaluations}</p>
-              <p className="stat-sub">
-                <span className="stat-dot dot-warning" />
-                mata kuliah menunggu
-              </p>
-            </div>
-          </div>
-
-          <div className="db-grades-card">
-            <div className="db-grades-card-info">
-              <span className="db-grades-card-title">Nilai Anda</span>
-              {stats.pendingEvaluations > 0 ? (
-                <span className="db-grades-card-sub">
-                  Nilai terkunci sampai semua evaluasi selesai ({stats.pendingEvaluations} tersisa):{" "}
-                  {stats.pendingCourses.map((c) => c.matkul ?? "Mata kuliah").join(", ")}
-                </span>
-              ) : (
-                <span className="db-grades-card-sub">Semua evaluasi sudah dikirim — nilai dapat dilihat</span>
+            </section>
+          ) : (
+            <section className="db-status" aria-labelledby="db-headline">
+              {displayName && <p className="db-hello">Halo, {displayName}</p>}
+              {notice === "grades-locked" && pending > 0 && (
+                <p className="db-locked" role="alert">
+                  Halaman nilai masih terkunci.
+                </p>
               )}
-            </div>
-            {stats.pendingEvaluations > 0 ? (
-              <Link
-                href={viewingAs ? `/evaluate?viewAs=${viewingAs}` : "/evaluate"}
-                className="db-grades-btn"
-                style={{ background: "#c97d10" }}
-              >
-                Selesaikan evaluasi →
-              </Link>
-            ) : (
-              <Link
-                href={viewingAs ? `/grade?viewAs=${viewingAs}` : "/grade"}
-                className="db-grades-btn"
-              >
-                Lihat nilai →
-              </Link>
-            )}
-          </div>
+              <h1 id="db-headline" className="db-headline">
+                {headline}
+              </h1>
+
+              {total > 0 && (
+                <div className="db-meter">
+                  <div
+                    className="db-meter-track"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={total}
+                    aria-valuenow={done}
+                    aria-label="Evaluasi kelompok selesai"
+                  >
+                    {Array.from({ length: total }, (_, i) => (
+                      <span key={i} className={`db-meter-seg${i < done ? " done" : ""}`} />
+                    ))}
+                  </div>
+                  <p className="db-meter-text">
+                    {done} dari {total} evaluasi kelompok selesai
+                  </p>
+                </div>
+              )}
+
+              {pending > 0 ? (
+                <>
+                  <ul className="db-todo">
+                    {stats.pendingCourses.map((c) => (
+                      <li key={c.idkuliah}>
+                        <Link href={withViewAs(`/evaluate/${c.idkuliah}`)}>
+                          <span className="db-todo-name">{c.matkul ?? "Mata kuliah"}</span>
+                          <span className="db-todo-act">Isi evaluasi</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="db-actions">
+                    <Link href={withViewAs("/final-grades")} className="db-btn secondary">
+                      Lihat nilai akhir
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <div className="db-actions">
+                  <Link href={withViewAs("/grade")} className="db-btn primary">
+                    Lihat nilai
+                  </Link>
+                  <Link href={withViewAs("/final-grades")} className="db-btn secondary">
+                    Lihat nilai akhir
+                  </Link>
+                </div>
+              )}
+            </section>
+          )}
 
           {studentGrades.length > 0 && (
-            <div className="grades-table">
-              <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                <thead className="grades-table-header">
-                  <tr>
-                    <th>Mata Kuliah</th>
-                    <th>Tugas UTS</th>
-                    <th>UTS</th>
-                    <th>STS</th>
-                    <th>Tugas UAS</th>
-                    <th>UAS</th>
-                    <th>SAS</th>
-                    <th>Nilai Akhir</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {studentGrades.map((grade) => (
-                    <tr key={grade.idkuliah}>
-                      <td>{grade.courseName}</td>
-                      <td className="numeric">{grade.midAssignmentGrade.toFixed(2)}</td>
-                      <td className="numeric">{grade.midExamGrade.toFixed(2)}</td>
-                      <td className="numeric">{grade.sts.toFixed(2)}</td>
-                      <td className="numeric">{grade.finalAssignmentGrade.toFixed(2)}</td>
-                      <td className="numeric">{grade.finalExamGrade.toFixed(2)}</td>
-                      <td className="numeric">{grade.sas.toFixed(2)}</td>
-                      <td className="numeric" style={{ fontWeight: 600, color: "#1f6b45" }}>
-                        {grade.finalGrade.toFixed(2)}
-                      </td>
+            <section className="db-sheet" aria-labelledby="db-grades">
+              <div className="db-sheet-head">
+                <h2 id="db-grades" className="db-h2">
+                  Nilai per mata kuliah
+                </h2>
+              </div>
+              <div className="db-scroll">
+                <table className="db-table">
+                  <thead>
+                    <tr>
+                      <th className="course" rowSpan={2} style={{ verticalAlign: "bottom", paddingBottom: 10, borderBottom: "1px solid var(--line-strong)" }}>
+                        Mata kuliah
+                      </th>
+                      <th className="grp" colSpan={3} scope="colgroup">
+                        Tengah semester
+                      </th>
+                      <th className="gap" />
+                      <th className="grp" colSpan={3} scope="colgroup">
+                        Akhir semester
+                      </th>
+                      <th
+                        className="final"
+                        rowSpan={2}
+                        style={{ verticalAlign: "bottom", paddingBottom: 10, borderBottom: "1px solid var(--line-strong)" }}
+                      >
+                        Nilai akhir
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                    <tr>
+                      <th scope="col">Tugas</th>
+                      <th scope="col">Ujian</th>
+                      <th scope="col" className="sum">STS</th>
+                      <th className="gap" />
+                      <th scope="col">Tugas</th>
+                      <th scope="col">Ujian</th>
+                      <th scope="col" className="sum">SAS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {studentGrades.map((grade) => (
+                      <tr key={grade.idkuliah}>
+                        <td className="course">{grade.courseName}</td>
+                        <td>{grade.midAssignmentGrade.toFixed(2)}</td>
+                        <td>{grade.midExamGrade.toFixed(2)}</td>
+                        <td className="sum">{grade.sts.toFixed(2)}</td>
+                        <td className="gap" />
+                        <td>{grade.finalAssignmentGrade.toFixed(2)}</td>
+                        <td>{grade.finalExamGrade.toFixed(2)}</td>
+                        <td className="sum">{grade.sas.toFixed(2)}</td>
+                        <td className="final">{grade.finalGrade.toFixed(2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
           )}
-        </div>
+        </main>
       </div>
     </>
   )
