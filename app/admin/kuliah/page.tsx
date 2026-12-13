@@ -4,8 +4,7 @@ import Link from "next/link"
 import { prisma } from "@/app/src/lib/prisma"
 import LogoutButton from "../../dashboard/LogoutButton"
 import CourseList from "./CourseList"
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL
+import { isAdminEmail } from "@/app/src/lib/admin"
 
 async function getKuliahManagementData() {
   const [courses, totalStudentsCount, totalNilaiCount] = await Promise.all([
@@ -116,7 +115,7 @@ export default async function KuliahAdminPage() {
   const session = await getServerSession()
 
   if (!session?.user?.email) redirect("/login")
-  if (ADMIN_EMAIL && session.user.email !== ADMIN_EMAIL) redirect("/dashboard")
+  if (!isAdminEmail(session.user.email)) redirect("/dashboard")
 
   const userInitial = session.user.email.charAt(0).toUpperCase()
   const data = await getKuliahManagementData()

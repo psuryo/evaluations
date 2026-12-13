@@ -122,7 +122,7 @@ export default async function StudentFinalGradesPage({
   const isAdmin = isAdminEmail(userEmail)
   const { viewAs } = await searchParams
 
-  const impersonatedEmail = await getImpersonatedEmail()
+  const impersonatedEmail = await getImpersonatedEmail(session.user?.email)
   const isImpersonating = !!impersonatedEmail
   const legacyViewingAs = isAdmin && viewAs ? viewAs : null
 

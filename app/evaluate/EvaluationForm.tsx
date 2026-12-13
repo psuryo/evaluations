@@ -55,7 +55,6 @@ function allReady(scores: ScoreMap, kriteriaList: Kriteria[], peers: Peer[]): bo
 }
 
 export default function EvaluationForm({
-  evaluatorNrp,
   peers,
   kriteriaList,
   alreadySubmitted,
@@ -119,7 +118,17 @@ export default function EvaluationForm({
       const res = await fetch("/api/evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ evaluatorNrp, scores, idkuliah }),
+        // Send every criterion × current peer (blank = 0). The server takes the
+        // evaluator from the session, so evaluatorNrp is not sent.
+        body: JSON.stringify({
+          idkuliah,
+          scores: Object.fromEntries(
+            kriteriaList.map((k) => [
+              k.idkriteria,
+              Object.fromEntries(peers.map((p) => [p.nrp, scores[k.idkriteria]?.[p.nrp] ?? 0])),
+            ])
+          ),
+        }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? "Unknown error")

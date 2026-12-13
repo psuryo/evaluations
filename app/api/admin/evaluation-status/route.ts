@@ -1,8 +1,7 @@
+import { isAdminEmail } from "@/app/src/lib/admin"
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { prisma } from "@/app/src/lib/prisma"
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession()
@@ -11,7 +10,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  if (ADMIN_EMAIL && session.user.email !== ADMIN_EMAIL) {
+  if (!isAdminEmail(session.user.email)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
 

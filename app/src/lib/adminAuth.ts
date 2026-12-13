@@ -1,14 +1,9 @@
 import { getServerSession } from "next-auth"
 import { NextResponse } from "next/server"
 import { authOptions } from "@/app/src/lib/auth"
+import { isAdminEmail } from "@/app/src/lib/admin"
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL
-
-export function isAdminEmail(email?: string | null): boolean {
-  if (!email) return false
-  if (!ADMIN_EMAIL) return true
-  return email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
-}
+export { isAdminEmail }
 
 /** Returns a NextResponse error if the caller is not admin/dosen, otherwise null. */
 export async function requireAdmin(): Promise<NextResponse | null> {

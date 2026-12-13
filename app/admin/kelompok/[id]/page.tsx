@@ -2,10 +2,9 @@ import { getServerSession } from "next-auth"
 import { redirect } from "next/navigation"
 import KelompokShell from "../KelompokShell"
 import KelompokEditor from "./KelompokEditor"
+import { isAdminEmail } from "@/app/src/lib/admin"
 
 export const metadata = { title: "Detail Penilaian Kelompok | evaluations" }
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL
 
 export default async function KelompokDetailPage({
   params,
@@ -14,7 +13,7 @@ export default async function KelompokDetailPage({
 }) {
   const session = await getServerSession()
   if (!session?.user?.email) redirect("/login")
-  if (ADMIN_EMAIL && session.user.email !== ADMIN_EMAIL) redirect("/dashboard")
+  if (!isAdminEmail(session.user.email)) redirect("/dashboard")
 
   const { id } = await params
   const n = parseInt(id, 10)

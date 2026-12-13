@@ -2,14 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/app/src/lib/auth"
 import { prisma } from "@/app/src/lib/prisma"
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL
-
-function isAuthorized(email?: string | null): boolean {
-  if (!email) return false
-  if (!ADMIN_EMAIL) return true
-  return email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
-}
+import { isAdminEmail } from "@/app/src/lib/admin"
 
 export async function GET(
   _req: NextRequest,
@@ -19,7 +12,7 @@ export async function GET(
   if (!session?.user?.email) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
-  if (!isAuthorized(session.user.email)) {
+  if (!isAdminEmail(session.user.email)) {
     return NextResponse.json({ error: "Forbidden: Akses khusus Dosen/Admin" }, { status: 403 })
   }
 
@@ -133,7 +126,7 @@ export async function POST(
   if (!session?.user?.email) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
-  if (!isAuthorized(session.user.email)) {
+  if (!isAdminEmail(session.user.email)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
 
@@ -206,7 +199,7 @@ export async function PUT(
   if (!session?.user?.email) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
-  if (!isAuthorized(session.user.email)) {
+  if (!isAdminEmail(session.user.email)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
 

@@ -1,17 +1,16 @@
+import { isAdminEmail } from "@/app/src/lib/admin"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/app/src/lib/auth"
 import { prisma } from "@/app/src/lib/prisma"
 import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL
-
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions)
     
     // Verify admin access
-    if (!session?.user?.email || (ADMIN_EMAIL && session.user.email !== ADMIN_EMAIL)) {
+    if (!session?.user?.email || !isAdminEmail(session.user.email)) {
       return NextResponse.json(
         { error: "Unauthorized. Admin access required." },
         { status: 403 }

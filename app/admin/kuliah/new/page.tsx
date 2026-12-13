@@ -3,14 +3,13 @@ import { redirect } from "next/navigation"
 import Link from "next/link"
 import LogoutButton from "../../../dashboard/LogoutButton"
 import CourseForm from "../CourseForm"
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL
+import { isAdminEmail } from "@/app/src/lib/admin"
 
 export default async function NewCoursePage() {
   const session = await getServerSession()
 
   if (!session?.user?.email) redirect("/login")
-  if (ADMIN_EMAIL && session.user.email !== ADMIN_EMAIL) redirect("/dashboard")
+  if (!isAdminEmail(session.user.email)) redirect("/dashboard")
 
   const userInitial = session.user.email.charAt(0).toUpperCase()
 

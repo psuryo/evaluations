@@ -9,6 +9,7 @@ const isDev = process.env.NODE_ENV === "development"
 export default function LoginPage() {
   const [email, setEmail] = useState("")
   const [status, setStatus] = useState<"idle" | "loading" | "sent" | "error">("idle")
+  const [errorCode, setErrorCode] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -22,6 +23,7 @@ export default function LoginPage() {
     })
 
     if (result?.error) {
+      setErrorCode(result.error)
       setStatus("error")
     } else {
       setStatus("sent")
@@ -293,7 +295,9 @@ export default function LoginPage() {
 
                   {status === "error" && (
                     <p className="error-msg">
-                      Something went wrong. Please try again.
+                      {errorCode === "AccessDenied"
+                        ? "This email is not registered. Use the campus email listed for your course."
+                        : "Something went wrong. Please try again."}
                     </p>
                   )}
                 </form>

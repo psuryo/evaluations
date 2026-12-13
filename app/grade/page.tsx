@@ -6,11 +6,14 @@ import LogoutButton from "../dashboard/LogoutButton"
 import { getImpersonatedEmail } from "@/app/src/lib/impersonate"
 import ImpersonationBackButton from "../dashboard/ImpersonationBackButton"
 import CollapsibleGradeList, { SubjectGrade } from "./CollapsibleGradeList"
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL
+import { isAdminEmail } from "@/app/src/lib/admin"
 
 async function getGradesBySubject(nrp: string | null, isAdmin: boolean): Promise<SubjectGrade[]> {
-  const whereClause = isAdmin && !nrp ? {} : { nrp: nrp ?? undefined }
+  // Only the global admin view may list every student. For everyone else a
+  // missing NRP must yield nothing — never `{ nrp: undefined }`, which Prisma
+  // treats as "no filter" and would return all students' grades.
+  if (!isAdmin && !nrp) return []
+  const whereClause = isAdmin && !nrp ? {} : { nrp: nrp as string }
 
   const nilaiRecords = await prisma.nilai.findMany({
     where: whereClause,
@@ -59,7 +62,9 @@ async function getGradesBySubject(nrp: string | null, isAdmin: boolean): Promise
         idkuliah: n.idkuliah,
         matkul: n.kuliah?.matkul ?? "Untitled",
         tahun: n.kuliah?.tahun ?? "—",
-        kunci_jawaban: n.kuliah?.kunci_jawaban ?? null,
+        // Never send the answer key to the browser before the course is
+        // published: hiding it in the UI is not enough, the RSC payload is visible.
+        kunci_jawaban: isAdmin || isPublished ? n.kuliah?.kunci_jawaban ?? null : null,
         is_published: isPublished,
         students: new Map(),
       })
@@ -119,11 +124,11 @@ export default async function GradePage({
   const session = await getServerSession()
   if (!session?.user?.email) redirect("/login")
 
-  const isAdmin = !!ADMIN_EMAIL && session.user.email === ADMIN_EMAIL
+  const isAdmin = isAdminEmail(session.user.email)
   const { viewAs } = await searchParams
   
   // Check for impersonation cookie
-  const impersonatedEmail = await getImpersonatedEmail()
+  const impersonatedEmail = await getImpersonatedEmail(session.user?.email)
   const isImpersonating = !!impersonatedEmail
 
   // Admin can pass ?viewAs=NRP to see a specific student's view

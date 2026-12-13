@@ -1,3 +1,4 @@
+import { isAdminEmail } from "@/app/src/lib/admin"
 import { getServerSession } from "next-auth"
 import { redirect } from "next/navigation"
 import { prisma } from "@/app/src/lib/prisma"
@@ -170,11 +171,11 @@ export default async function Dashboard({
   }
 
   const userEmail = session.user?.email ?? ""
-  const isAdmin = !!process.env.ADMIN_EMAIL && userEmail === process.env.ADMIN_EMAIL
+  const isAdmin = isAdminEmail(userEmail)
   const { viewAs } = await searchParams
   
   // Check for impersonation cookie first, then fall back to viewAs parameter
-  const impersonatedEmail = await getImpersonatedEmail()
+  const impersonatedEmail = await getImpersonatedEmail(session.user?.email)
   const isImpersonating = !!impersonatedEmail
   const legacyViewingAs = isAdmin && viewAs ? viewAs : null
   

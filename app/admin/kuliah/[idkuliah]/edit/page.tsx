@@ -4,8 +4,7 @@ import Link from "next/link"
 import { prisma } from "@/app/src/lib/prisma"
 import LogoutButton from "../../../../dashboard/LogoutButton"
 import CourseForm from "../../CourseForm"
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL
+import { isAdminEmail } from "@/app/src/lib/admin"
 
 export default async function EditCoursePage({
   params,
@@ -15,7 +14,7 @@ export default async function EditCoursePage({
   const session = await getServerSession()
 
   if (!session?.user?.email) redirect("/login")
-  if (ADMIN_EMAIL && session.user.email !== ADMIN_EMAIL) redirect("/dashboard")
+  if (!isAdminEmail(session.user.email)) redirect("/dashboard")
 
   const { idkuliah: idStr } = await params
   const idkuliah = parseInt(idStr, 10)

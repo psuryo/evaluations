@@ -3,6 +3,7 @@ import EmailProvider from "next-auth/providers/email"
 import CredentialsProvider from "next-auth/providers/credentials"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { prisma } from "@/app/src/lib/prisma"
+import { isAdminEmail } from "@/app/src/lib/admin"
 import {
   logLoginFailed,
   logLoginRequested,
@@ -121,6 +122,27 @@ export const authOptions: NextAuthOptions = {
 
   callbacks: {
     async signIn({ user, account, email }) {
+      // Only registered students (usernilai) and admins may sign in.
+      // Checked both when the magic link is requested and when it is used,
+      // so no email is sent to unknown addresses.
+      const address = user.email?.trim().toLowerCase()
+      const allowed =
+        !!address &&
+        (isAdminEmail(address) ||
+          !!(await prisma.userNilai.findFirst({
+            where: { email: { equals: address, mode: "insensitive" } },
+            select: { nrp: true },
+          })))
+
+      if (!allowed) {
+        await logLoginFailed({
+          email: user.email,
+          provider: account?.provider ?? "email",
+          reason: "email_not_registered",
+        })
+        return false
+      }
+
       if (email?.verificationRequest) {
         await logLoginRequested({
           email: user.email,
