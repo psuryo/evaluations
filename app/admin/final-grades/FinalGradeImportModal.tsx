@@ -8,6 +8,25 @@ import {
   parseFinalGradeExcel,
 } from "@/app/src/lib/excelFinalGradeUtils"
 
+type ImportMode = "fill_empty" | "overwrite"
+
+type GradeKey =
+  | "mid_assignment_grade"
+  | "mid_exam_grade"
+  | "final_assignment_grade"
+  | "final_exam_grade"
+  | "final_grade"
+
+const GRADE_KEYS: { key: GradeKey; existingKey: keyof FinalGradeTemplateRow }[] = [
+  { key: "mid_assignment_grade", existingKey: "midAssignmentGrade" },
+  { key: "mid_exam_grade", existingKey: "midExamGrade" },
+  { key: "final_assignment_grade", existingKey: "finalAssignmentGrade" },
+  { key: "final_exam_grade", existingKey: "finalExamGrade" },
+  { key: "final_grade", existingKey: "finalGrade" },
+]
+
+type CellState = "new" | "fill" | "keep" | "empty"
+
 interface CourseOption {
   idkuliah: number
   matkul: string
@@ -53,17 +72,62 @@ export default function FinalGradeImportModal({
   const [parsing, setParsing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [errorMsg, setErrorMsg] = useState("")
+  const [resultMsg, setResultMsg] = useState("")
+  const [mode, setMode] = useState<ImportMode>("fill_empty")
   const fileInputRef = useRef<HTMLInputElement>(null)
-
-  if (!isOpen) return null
 
   const activeCourse = allCourses.find(
     (c) => String(c.idkuliah) === selectedCourseId
   )
 
+  const existingByNrp = useMemo(() => {
+    const map = new Map<string, FinalGradeTemplateRow>()
+    const list = activeCourse ? (existingRowsByCourse[activeCourse.idkuliah] ?? []) : []
+    for (const r of list) map.set(r.nrp, r)
+    return map
+  }, [activeCourse, existingRowsByCourse])
+
+  // Hitung per baris: sel mana yang akan diisi (mode isi kosong)
+  const preview = useMemo(() => {
+    if (!summary) return null
+    let changedRows = 0
+    let newRows = 0
+    let filledCells = 0
+    const rows = summary.rows.map((r) => {
+      const existing = existingByNrp.get(r.nrp)
+      const cells = {} as Record<GradeKey, { value: number | null; state: CellState }>
+      let fills = 0
+      for (const { key, existingKey } of GRADE_KEYS) {
+        const incoming = r[key]
+        const current = existing ? (existing[existingKey] as number | null | undefined) ?? null : null
+        let state: CellState
+        if (!existing) state = incoming === null ? "empty" : "new"
+        else if (current !== null) state = "keep"
+        else if (incoming !== null) state = "fill"
+        else state = "empty"
+        if (state === "fill") fills++
+        cells[key] = { value: state === "keep" ? current : incoming, state }
+      }
+      const status = !existing ? "baru" : fills > 0 ? "isi" : "tetap"
+      if (r.isValid) {
+        if (status === "baru") newRows++
+        if (status === "isi") filledCells += fills
+        if (status !== "tetap") changedRows++
+      }
+      return { row: r, cells, status, fills }
+    })
+    return { rows, changedRows, newRows, filledCells }
+  }, [summary, existingByNrp])
+
+  if (!isOpen) return null
+
+  const submitCount =
+    mode === "fill_empty" ? (preview?.changedRows ?? 0) : (summary?.validCount ?? 0)
+
   const handleFileChange = async (file: File) => {
     setParsing(true)
     setErrorMsg("")
+    setResultMsg("")
     setSummary(null)
     try {
       const buffer = await file.arrayBuffer()
@@ -104,6 +168,7 @@ export default function FinalGradeImportModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           idkuliah: Number(selectedCourseId),
+          mode,
           rows: validRows.map((r) => ({
             nrp: r.nrp,
             mid_assignment_grade: r.mid_assignment_grade,
@@ -122,7 +187,12 @@ export default function FinalGradeImportModal({
       }
       setSaving(false)
       onImported()
-      onClose()
+      if (mode === "fill_empty") {
+        setResultMsg(json.message ?? "Import selesai")
+        setSummary(null)
+      } else {
+        onClose()
+      }
     } catch {
       setErrorMsg("Terjadi kesalahan jaringan saat mengimpor data.")
       setSaving(false)
@@ -156,12 +226,68 @@ export default function FinalGradeImportModal({
           </div>
         )}
 
+        {resultMsg && (
+          <div
+            style={{
+              padding: "10px 12px",
+              background: "#ecf7f0",
+              border: "0.5px solid #9fd3b4",
+              borderRadius: 8,
+              color: "#1f6b45",
+              fontSize: 13,
+              marginBottom: 14,
+            }}
+          >
+            ✅ {resultMsg}
+          </div>
+        )}
+
+        <div className="fg-form-field" style={{ marginBottom: 14 }}>
+          <label className="fg-filter-label">Mode Import</label>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13 }}>
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", cursor: "pointer" }}>
+              <input
+                type="radio"
+                name="fg-import-mode"
+                checked={mode === "fill_empty"}
+                onChange={() => setMode("fill_empty")}
+                disabled={saving}
+              />
+              <span>
+                <strong>Isi nilai kosong saja</strong>
+                <span style={{ display: "block", fontSize: 12, color: "#666" }}>
+                  Hanya kolom yang masih kosong di database yang diisi. Nilai yang sudah ada tidak
+                  diubah. Mahasiswa yang belum terdaftar akan ditambahkan.
+                </span>
+              </span>
+            </label>
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", cursor: "pointer" }}>
+              <input
+                type="radio"
+                name="fg-import-mode"
+                checked={mode === "overwrite"}
+                onChange={() => setMode("overwrite")}
+                disabled={saving}
+              />
+              <span>
+                <strong>Timpa semua</strong>
+                <span style={{ display: "block", fontSize: 12, color: "#666" }}>
+                  Semua nilai diganti sesuai isi Excel, termasuk sel kosong (nilai lama dihapus).
+                </span>
+              </span>
+            </label>
+          </div>
+        </div>
+
         <div className="fg-form-field" style={{ marginBottom: 14 }}>
           <label className="fg-filter-label">Mata Kuliah Tujuan</label>
           <select
             className="fg-select"
             value={selectedCourseId}
-            onChange={(e) => setSelectedCourseId(e.target.value)}
+            onChange={(e) => {
+              setSelectedCourseId(e.target.value)
+              setResultMsg("")
+            }}
           >
             {courseOptions.map((c) => (
               <option key={c.idkuliah} value={String(c.idkuliah)}>
@@ -272,7 +398,20 @@ export default function FinalGradeImportModal({
               Total baris: <strong>{summary.totalRows}</strong> · Valid:{" "}
               <strong style={{ color: "#1f6b45" }}>{summary.validCount}</strong> · Bermasalah:{" "}
               <strong style={{ color: "#b42318" }}>{summary.errorCount}</strong>
+              {mode === "fill_empty" && preview && (
+                <>
+                  {" "}· Mahasiswa baru: <strong>{preview.newRows}</strong> · Nilai kosong yang
+                  diisi: <strong style={{ color: "#1f6b45" }}>{preview.filledCells}</strong>
+                </>
+              )}
             </div>
+            {mode === "fill_empty" && (
+              <div style={{ fontSize: 11.5, color: "#666", marginBottom: 8 }}>
+                <span style={{ background: "#d9f2e3", padding: "1px 6px", borderRadius: 4 }}>hijau</span>{" "}
+                = akan diisi ·{" "}
+                <span style={{ color: "#999" }}>abu-abu</span> = sudah ada, tidak diubah
+              </div>
+            )}
 
             {summary.rows.length > 0 && (
               <div style={{ maxHeight: 220, overflowY: "auto", border: "0.5px solid rgba(0,0,0,0.08)", borderRadius: 8 }}>
@@ -290,20 +429,52 @@ export default function FinalGradeImportModal({
                     </tr>
                   </thead>
                   <tbody>
-                    {summary.rows.slice(0, 50).map((r) => (
-                      <tr key={r.rowIndex}>
-                        <td className="muted">{r.rowIndex}</td>
-                        <td className="mono">{r.nrp || "—"}</td>
-                        <td className="num">{r.mid_assignment_grade ?? "—"}</td>
-                        <td className="num">{r.mid_exam_grade ?? "—"}</td>
-                        <td className="num">{r.final_assignment_grade ?? "—"}</td>
-                        <td className="num">{r.final_exam_grade ?? "—"}</td>
-                        <td className="num">{r.final_grade ?? "Auto"}</td>
-                        <td style={{ fontSize: 11.5, color: r.isValid ? "#1f6b45" : "#b42318" }}>
-                          {r.isValid ? "Siap" : r.errors.join(", ")}
-                        </td>
-                      </tr>
-                    ))}
+                    {(preview?.rows ?? []).slice(0, 50).map(({ row: r, cells, status, fills }) => {
+                      const cellStyle = (state: CellState) =>
+                        mode !== "fill_empty"
+                          ? undefined
+                          : state === "fill" || state === "new"
+                            ? { background: "#d9f2e3" }
+                            : state === "keep"
+                              ? { color: "#999" }
+                              : undefined
+                      const fmt = (key: GradeKey, emptyLabel = "—") => {
+                        const v = mode === "fill_empty" ? cells[key].value : r[key]
+                        return v ?? emptyLabel
+                      }
+                      const statusText = !r.isValid
+                        ? r.errors.join(", ")
+                        : mode !== "fill_empty"
+                          ? "Siap"
+                          : status === "baru"
+                            ? "Mahasiswa baru"
+                            : status === "isi"
+                              ? `Isi ${fills} nilai`
+                              : "Tidak ada perubahan"
+                      return (
+                        <tr key={r.rowIndex}>
+                          <td className="muted">{r.rowIndex}</td>
+                          <td className="mono">{r.nrp || "—"}</td>
+                          {GRADE_KEYS.map(({ key }) => (
+                            <td key={key} className="num" style={cellStyle(cells[key].state)}>
+                              {fmt(key, key === "final_grade" ? "Auto" : "—")}
+                            </td>
+                          ))}
+                          <td
+                            style={{
+                              fontSize: 11.5,
+                              color: !r.isValid
+                                ? "#b42318"
+                                : mode === "fill_empty" && status === "tetap"
+                                  ? "#999"
+                                  : "#1f6b45",
+                            }}
+                          >
+                            {statusText}
+                          </td>
+                        </tr>
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -318,15 +489,19 @@ export default function FinalGradeImportModal({
             disabled={saving}
             onClick={onClose}
           >
-            Batal
+            {resultMsg ? "Tutup" : "Batal"}
           </button>
           <button
             type="button"
             className="fg-btn-save"
-            disabled={saving || !summary || summary.validCount === 0 || !selectedCourseId}
+            disabled={saving || !summary || submitCount === 0 || !selectedCourseId}
             onClick={handleSubmit}
           >
-            {saving ? "Mengimpor..." : `Import ${summary?.validCount ?? 0} Data`}
+            {saving
+              ? "Mengimpor..."
+              : mode === "fill_empty"
+                ? `Isi Nilai (${submitCount} Mahasiswa)`
+                : `Import ${submitCount} Data`}
           </button>
         </div>
       </div>

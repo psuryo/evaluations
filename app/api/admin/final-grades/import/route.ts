@@ -11,6 +11,26 @@ function parseOptionalGrade(value: unknown): number | null {
   return Math.round(num * 100) / 100
 }
 
+const GRADE_FIELDS = [
+  "mid_assignment_grade",
+  "mid_exam_grade",
+  "final_assignment_grade",
+  "final_exam_grade",
+  "final_grade",
+] as const
+type GradeField = (typeof GRADE_FIELDS)[number]
+type CleanRow = { nrp: string } & Record<GradeField, number | null>
+
+function pickGrades(row: CleanRow): Record<GradeField, number | null> {
+  return {
+    mid_assignment_grade: row.mid_assignment_grade,
+    mid_exam_grade: row.mid_exam_grade,
+    final_assignment_grade: row.final_assignment_grade,
+    final_exam_grade: row.final_exam_grade,
+    final_grade: row.final_grade,
+  }
+}
+
 export async function POST(req: NextRequest) {
   const authError = await requireAdmin()
   if (authError) return authError
@@ -19,6 +39,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     const idkuliah = Number(body.idkuliah)
     const rows = Array.isArray(body.rows) ? body.rows : []
+    const mode: "fill_empty" | "overwrite" = body.mode === "fill_empty" ? "fill_empty" : "overwrite"
 
     if (!Number.isInteger(idkuliah) || idkuliah <= 0) {
       return NextResponse.json({ error: "Mata kuliah tidak valid" }, { status: 400 })
@@ -79,31 +100,76 @@ export async function POST(req: NextRequest) {
       })
     )
 
+    if (mode === "fill_empty") {
+      const existing = await prisma.studentFinalGrade.findMany({
+        where: { idkuliah, nrp: { in: cleanRows.map((r: CleanRow) => r.nrp) } },
+      })
+      const existingByNrp = new Map(existing.map((e) => [e.nrp ?? "", e]))
+
+      let created = 0
+      let updated = 0
+      let filledFields = 0
+      let skipped = 0
+      const ops = []
+
+      // Gabungkan NRP duplikat di file: nilai pertama yang terisi dipakai
+      const merged = new Map<string, CleanRow>()
+      for (const row of cleanRows as CleanRow[]) {
+        const prev = merged.get(row.nrp)
+        if (!prev) {
+          merged.set(row.nrp, { ...row })
+          continue
+        }
+        for (const field of GRADE_FIELDS) {
+          if (prev[field] === null) prev[field] = row[field]
+        }
+      }
+
+      for (const row of merged.values()) {
+        const current = existingByNrp.get(row.nrp)
+        if (!current) {
+          ops.push(
+            prisma.studentFinalGrade.create({
+              data: { nrp: row.nrp, idkuliah, ...pickGrades(row) },
+            })
+          )
+          created++
+          continue
+        }
+
+        const data: Partial<Record<GradeField, number>> = {}
+        for (const field of GRADE_FIELDS) {
+          if (current[field] === null && row[field] !== null) {
+            data[field] = row[field] as number
+          }
+        }
+        const count = Object.keys(data).length
+        if (count === 0) {
+          skipped++
+          continue
+        }
+        ops.push(prisma.studentFinalGrade.update({ where: { id: current.id }, data }))
+        updated++
+        filledFields += count
+      }
+
+      if (ops.length > 0) await prisma.$transaction(ops)
+
+      return NextResponse.json({
+        message: `${created} mahasiswa baru ditambahkan, ${filledFields} nilai kosong diisi pada ${updated} mahasiswa, ${skipped} baris tanpa perubahan`,
+        created,
+        updated,
+        filledFields,
+        skipped,
+      })
+    }
+
     await prisma.$transaction(
-      cleanRows.map((row: (typeof cleanRows)[number]) =>
+      (cleanRows as CleanRow[]).map((row) =>
         prisma.studentFinalGrade.upsert({
-          where: {
-            nrp_idkuliah: {
-              nrp: row.nrp,
-              idkuliah,
-            },
-          },
-          create: {
-            nrp: row.nrp,
-            idkuliah,
-            mid_assignment_grade: row.mid_assignment_grade,
-            mid_exam_grade: row.mid_exam_grade,
-            final_assignment_grade: row.final_assignment_grade,
-            final_exam_grade: row.final_exam_grade,
-            final_grade: row.final_grade,
-          },
-          update: {
-            mid_assignment_grade: row.mid_assignment_grade,
-            mid_exam_grade: row.mid_exam_grade,
-            final_assignment_grade: row.final_assignment_grade,
-            final_exam_grade: row.final_exam_grade,
-            final_grade: row.final_grade,
-          },
+          where: { nrp_idkuliah: { nrp: row.nrp, idkuliah } },
+          create: { nrp: row.nrp, idkuliah, ...pickGrades(row) },
+          update: pickGrades(row),
         })
       )
     )

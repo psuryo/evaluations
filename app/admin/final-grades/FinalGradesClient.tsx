@@ -132,6 +132,20 @@ export default function FinalGradesClient({
   const [isSavingWeights, setIsSavingWeights] = useState<boolean>(false)
   const [togglingPublishId, setTogglingPublishId] = useState<number | null>(null)
   const [showImportModal, setShowImportModal] = useState<boolean>(false)
+  const [importCourseId, setImportCourseId] = useState<string | undefined>(undefined)
+  const [importModalKey, setImportModalKey] = useState<number>(0)
+
+  const openImportModal = (courseId?: number) => {
+    setImportCourseId(
+      courseId !== undefined
+        ? String(courseId)
+        : selectedCourseId !== "ALL"
+          ? selectedCourseId
+          : undefined
+    )
+    setImportModalKey((k) => k + 1)
+    setShowImportModal(true)
+  }
 
   const existingRowsByCourse = useMemo(() => {
     const map: Record<number, FinalGradeTemplateRow[]> = {}
@@ -516,7 +530,7 @@ export default function FinalGradesClient({
             type="button"
             className="fg-btn-add"
             style={{ background: "#fff", color: "#111", border: "0.5px solid rgba(0,0,0,0.18)" }}
-            onClick={() => setShowImportModal(true)}
+            onClick={() => openImportModal()}
             disabled={allCourses.length === 0}
           >
             📥 Import Nilai
@@ -628,6 +642,14 @@ export default function FinalGradesClient({
                     onClick={() => openWeightModal(course)}
                   >
                     Edit Bobot
+                  </button>
+                  <button
+                    type="button"
+                    className="fg-btn-sm"
+                    onClick={() => openImportModal(course.idkuliah)}
+                    title="Isi nilai yang masih kosong dari file Excel"
+                  >
+                    📥 Isi Nilai dari Excel
                   </button>
                 </div>
               </div>
@@ -1105,12 +1127,13 @@ export default function FinalGradesClient({
         </div>
       )}
       <FinalGradeImportModal
+        key={importModalKey}
         isOpen={showImportModal}
         onClose={() => setShowImportModal(false)}
         onImported={() => router.refresh()}
         allCourses={allCourses}
         existingRowsByCourse={existingRowsByCourse}
-        defaultCourseId={selectedCourseId !== "ALL" ? selectedCourseId : undefined}
+        defaultCourseId={importCourseId}
       />
     </div>
   )
