@@ -510,7 +510,7 @@ export default async function Dashboard({
               ) : (
                 <div className="db-actions">
                   <Link href={withViewAs("/grade")} className="db-btn primary">
-                    Lihat nilai
+                    Lihat nilai per soal
                   </Link>
                   <Link href={withViewAs("/final-grades")} className="db-btn secondary">
                     Lihat nilai akhir
