@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { prisma } from "@/app/src/lib/prisma"
 import Link from "next/link"
 import AppHeader from "@/app/src/components/AppHeader"
+import HamsterGreeter from "@/app/src/components/HamsterGreeter"
 import { getImpersonatedEmail } from "@/app/src/lib/impersonate"
 
 async function getDashboardStats(nrp: string) {
@@ -441,6 +442,7 @@ export default async function Dashboard({
         <main className="db-body">
           {notRegistered ? (
             <section className="db-status" role="alert">
+              <HamsterGreeter notRegistered />
               <h1 className="db-headline">Email ini belum terdaftar sebagai mahasiswa.</h1>
               <p className="db-lede">
                 <strong>{userEmail}</strong> tidak ada di daftar peserta mata kuliah. Minta dosen pengampu
@@ -460,6 +462,10 @@ export default async function Dashboard({
           ) : (
             <section className="db-status" aria-labelledby="db-headline">
               {displayName && <p className="db-hello">Halo, {displayName}</p>}
+              <HamsterGreeter
+                name={displayName}
+                grades={studentGrades.map((g) => ({ course: g.courseName, score: g.finalGrade }))}
+              />
               {notice === "grades-locked" && pending > 0 && (
                 <p className="db-locked" role="alert">
                   Halaman nilai masih terkunci.
