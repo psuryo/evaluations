@@ -206,14 +206,18 @@ export default function FinalGradeImportModal({
     >
       <div
         className="fg-modal"
-        style={{ maxWidth: 720, maxHeight: "90vh", overflowY: "auto" }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="fg-import-title"
+        style={{ maxWidth: 720 }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="fg-modal-header">
-          <h3 className="fg-modal-title">Impor Nilai Akhir (Excel)</h3>
+          <h3 id="fg-import-title" className="fg-modal-title">Impor nilai akhir dari Excel</h3>
           <button
             type="button"
             className="fg-modal-close"
+            aria-label="Tutup"
             onClick={() => !saving && onClose()}
           >
             ×
@@ -238,12 +242,12 @@ export default function FinalGradeImportModal({
               marginBottom: 14,
             }}
           >
-            ✅ {resultMsg}
+            {resultMsg}
           </div>
         )}
 
         <div className="fg-form-field" style={{ marginBottom: 14 }}>
-          <label className="fg-filter-label">Mode Import</label>
+          <span className="fg-filter-label">Cara impor</span>
           <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13 }}>
             <label style={{ display: "flex", gap: 8, alignItems: "flex-start", cursor: "pointer" }}>
               <input
@@ -280,8 +284,9 @@ export default function FinalGradeImportModal({
         </div>
 
         <div className="fg-form-field" style={{ marginBottom: 14 }}>
-          <label className="fg-filter-label">Mata Kuliah Tujuan</label>
+          <label htmlFor="fg-import-course" className="fg-filter-label">Mata kuliah tujuan</label>
           <select
+            id="fg-import-course"
             className="fg-select"
             value={selectedCourseId}
             onChange={(e) => {
@@ -291,7 +296,7 @@ export default function FinalGradeImportModal({
           >
             {courseOptions.map((c) => (
               <option key={c.idkuliah} value={String(c.idkuliah)}>
-                {c.matkul} ({c.tahun}){c.hasFinalGrades ? " — sudah ada nilai" : ""}
+                {c.matkul} ({c.tahun}){c.hasFinalGrades ? ", sudah ada nilai" : ""}
               </option>
             ))}
           </select>
@@ -319,7 +324,7 @@ export default function FinalGradeImportModal({
               }}
             />
             <span>
-              Hanya tampilkan kuliah yang belum digunakan di Final Grades ({unusedCourses.length})
+              Hanya mata kuliah yang belum punya nilai akhir ({unusedCourses.length})
             </span>
           </label>
         </div>
@@ -347,7 +352,7 @@ export default function FinalGradeImportModal({
             onClick={handleDownloadTemplate}
             disabled={!activeCourse}
           >
-            📄 Download Template
+            Unduh templat
           </button>
         </div>
 

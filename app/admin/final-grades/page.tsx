@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 import Link from "next/link"
 import { prisma } from "@/app/src/lib/prisma"
 import { isAdminEmail } from "@/app/src/lib/adminAuth"
-import LogoutButton from "../../dashboard/LogoutButton"
+import AppHeader from "@/app/src/components/AppHeader"
 import FinalGradesClient, {
   CourseFinalGradesGroup,
   CourseOption,
@@ -140,242 +140,347 @@ export default async function FinalGradesPage() {
   if (!session?.user?.email) redirect("/login")
   if (!isAdminEmail(session.user.email)) redirect("/dashboard")
 
-  const userInitial = session.user.email.charAt(0).toUpperCase()
   const { courses, allCourses, allStudents } = await getFinalGradesData()
+
+  const adminLinks = [
+    { href: "/admin", label: "Dashboard" },
+    { href: "/admin/evaluations", label: "Evaluations" },
+    { href: "/admin/kuliah", label: "Kelola Kuliah" },
+    { href: "/admin/final-grades", label: "Nilai Akhir" },
+    { href: "/admin/kelompok", label: "Penilaian Kelompok" },
+  ]
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap');
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        @import url('https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600&family=Sora:wght@300;400;500;600&display=swap');
 
-        .fg-root { min-height: 100dvh; background: #f5f4f0; font-family: 'Sora', system-ui, sans-serif; color: #111; }
+        .fg-root {
+          --wine: #7A2340;
+          --wine-deep: #611B33;
+          --wine-tint: #F7EEF1;
+          --ink: #2B2522;
+          --ink-soft: #645A55;
+          --line: #E2DEDC;
+          --line-strong: #CFC8C3;
+          --ground: #F2F1F0;
+          --paper: #FFFFFF;
+          --blue: #0A6FB0;
+          --red: #B42318;
 
-        .fg-topbar {
-          background: #fff;
-          border-bottom: 0.5px solid rgba(0,0,0,0.08);
-          padding: 0 40px;
-          height: 56px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          position: sticky;
-          top: 0;
-          z-index: 10;
-        }
-        .fg-wordmark { font-size: 19px; color: #111; letter-spacing: -0.3px; text-decoration: none; font-weight: 600; }
-
-        .fg-nav { display: flex; align-items: center; gap: 20px; }
-        .fg-nav-link { font-size: 13px; color: #666; text-decoration: none; transition: color 0.15s; }
-        .fg-nav-link:hover { color: #111; }
-        .fg-nav-link.active { color: #111; font-weight: 600; border-bottom: 2px solid #111; padding: 17px 0 15px; }
-
-        .fg-user { display: flex; align-items: center; gap: 10px; }
-        .fg-avatar { width: 30px; height: 30px; border-radius: 50%; background: #141414; color: #efefef; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .fg-email { font-size: 13px; color: #666666; }
-
-        .fg-logout {
+          min-height: 100dvh;
+          background: var(--ground);
+          color: var(--ink);
           font-family: 'Sora', system-ui, sans-serif;
-          font-size: 13px;
-          color: #666666;
-          background: none;
-          border: 0.5px solid rgba(0,0,0,0.12);
-          border-radius: 6px;
-          padding: 5px 12px;
-          cursor: pointer;
         }
-        .fg-logout:hover { color: #111; border-color: rgba(0,0,0,0.3); }
+        .fg-root *, .fg-root *::before, .fg-root *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        .fg-root :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
 
-        .fg-body { max-width: 1160px; margin: 0 auto; padding: 40px 40px 80px; }
-        .fg-header {
-          margin-bottom: 28px;
+        /* Admin section tabs, under the shared wine header */
+        .fg-tabs { background: var(--paper); border-bottom: 1px solid var(--line); }
+        .fg-tabs-in {
           display: flex;
-          align-items: flex-start;
-          justify-content: space-between;
-          gap: 16px;
-          flex-wrap: wrap;
+          gap: 28px;
+          padding: 0 40px;
+          overflow-x: auto;
+          scrollbar-width: none;
         }
-        .fg-title { font-size: 28px; font-weight: 600; color: #111; margin-bottom: 4px; line-height: 1.2; }
-        .fg-subtitle { font-size: 14px; color: #636363; font-weight: 300; }
+        .fg-tab {
+          flex-shrink: 0;
+          font-size: 14px;
+          color: var(--ink-soft);
+          text-decoration: none;
+          padding: 15px 0 13px;
+          border-bottom: 2px solid transparent;
+        }
+        .fg-tab:hover { color: var(--ink); }
+        .fg-tab[aria-current="page"] { color: var(--wine); font-weight: 600; border-bottom-color: var(--wine); }
+        .fg-tab:focus-visible { outline-offset: -3px; }
 
-        .fg-filters {
+        .fg-body { max-width: 1280px; padding: 40px 40px 96px; }
+        .fg-title {
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: clamp(32px, 4vw, 40px);
+          line-height: 1.1;
+          letter-spacing: -0.01em;
+        }
+        .fg-lede {
+          font-size: 15px;
+          line-height: 1.6;
+          color: var(--ink-soft);
+          margin: 10px 0 28px;
+          max-width: 44em;
+        }
+
+        /* Toolbar: filters on the left, page actions on the right */
+        .fg-toolbar {
           display: flex;
-          gap: 12px;
-          flex-wrap: wrap;
           align-items: flex-end;
-          background: #fff;
-          border: 0.5px solid rgba(0,0,0,0.07);
-          border-radius: 12px;
-          padding: 16px 20px;
+          justify-content: space-between;
+          gap: 16px 24px;
+          flex-wrap: wrap;
           margin-bottom: 20px;
         }
-        .fg-filter-group { display: flex; flex-direction: column; gap: 6px; min-width: 160px; }
-        .fg-filter-course { flex: 1; min-width: 220px; }
-        .fg-filter-search { flex: 1; min-width: 200px; }
-        .fg-filter-label {
-          font-size: 11px;
-          font-weight: 500;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          color: #666666;
-        }
+        .fg-filters { display: flex; gap: 12px; flex-wrap: wrap; flex: 1 1 560px; }
+        .fg-filter-group { display: flex; flex-direction: column; gap: 6px; flex: 0 1 150px; min-width: 130px; }
+        .fg-filter-course { flex: 2 1 240px; }
+        .fg-filter-search { flex: 1.5 1 200px; }
+        .fg-filter-label { font-size: 13px; font-weight: 500; color: var(--ink); }
+        .fg-hint { font-weight: 400; color: var(--ink-soft); }
         .fg-select, .fg-input {
-          font-family: 'Sora', system-ui, sans-serif;
-          font-size: 13px;
-          color: #111;
-          background: #faf9f6;
-          border: 0.5px solid rgba(0,0,0,0.14);
-          border-radius: 8px;
+          font: inherit;
+          font-size: 14px;
+          color: var(--ink);
+          background: var(--paper);
+          border: 1px solid var(--line-strong);
+          border-radius: 6px;
           padding: 9px 12px;
-          outline: none;
-          transition: border-color 0.15s;
           width: 100%;
+          min-height: 40px;
         }
-        .fg-select:focus, .fg-input:focus { border-color: #111; background: #fff; }
+        .fg-select:hover, .fg-input:hover { border-color: var(--ink-soft); }
+        .fg-root .fg-select:focus-visible, .fg-root .fg-input:focus-visible { outline-offset: 0; border-color: var(--blue); }
+        .fg-input::placeholder { color: #8C827D; }
 
-        .fg-btn-add {
-          font-family: 'Sora', system-ui, sans-serif;
-          font-size: 13px;
-          font-weight: 600;
-          color: #fff;
-          background: #111;
-          border: none;
-          border-radius: 8px;
-          padding: 10px 16px;
+        .fg-page-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .fg-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          font: inherit;
+          font-size: 14px;
+          font-weight: 500;
+          min-height: 40px;
+          padding: 8px 16px;
+          border-radius: 6px;
+          border: 1px solid var(--line-strong);
+          background: var(--paper);
+          color: var(--ink);
           cursor: pointer;
           white-space: nowrap;
-          transition: opacity 0.15s;
         }
-        .fg-btn-add:hover { opacity: 0.86; }
+        .fg-btn:hover { border-color: var(--ink-soft); }
+        .fg-btn.primary { background: var(--wine); border-color: var(--wine); color: #fff; }
+        .fg-btn.primary:hover { background: var(--wine-deep); border-color: var(--wine-deep); }
+        .fg-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .fg-btn svg { flex-shrink: 0; }
 
-        .fg-stat-grid {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 12px;
-          margin-bottom: 24px;
-        }
-        .fg-stat-card {
-          background: #fff;
-          border: 0.5px solid rgba(0,0,0,0.07);
-          border-radius: 12px;
-          padding: 18px 20px;
-        }
-        .fg-stat-label {
-          font-size: 11px;
-          font-weight: 500;
-          letter-spacing: 0.07em;
-          text-transform: uppercase;
-          color: #666666;
+        /* Summary line in place of stat cards */
+        .fg-summary {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          gap: 8px 32px;
+          padding: 14px 0 18px;
           margin-bottom: 8px;
+          border-top: 1px solid var(--line-strong);
+          font-size: 14px;
+          color: var(--ink-soft);
         }
-        .fg-stat-val { font-size: 32px; font-weight: 600; color: #111; line-height: 1; margin-bottom: 4px; }
-        .fg-val-green { color: #1f6b45; }
-        .fg-stat-sub { font-size: 12px; color: #6b6b6b; font-weight: 300; }
+        .fg-summary-item { display: flex; align-items: baseline; gap: 8px; }
+        .fg-summary-val {
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: 22px;
+          line-height: 1;
+          color: var(--ink);
+          font-variant-numeric: lining-nums tabular-nums;
+        }
+        .fg-summary-item.avg .fg-summary-val { color: var(--wine); }
 
-        .fg-course-list { display: flex; flex-direction: column; gap: 20px; }
-        .fg-course-card {
-          background: #fff;
-          border: 0.5px solid rgba(0,0,0,0.07);
-          border-radius: 12px;
-          overflow: hidden;
-        }
-        .fg-course-header {
-          padding: 18px 22px;
-          border-bottom: 0.5px solid rgba(0,0,0,0.06);
+        /* Course list: one sheet, each course a collapsible row */
+        .fg-toggle-all { margin-left: auto; }
+        .fg-course-list { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+        .fg-course-card + .fg-course-card { border-top: 1px solid var(--line); }
+        .fg-course-h { font: inherit; }
+        .fg-course-row {
+          width: 100%;
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          gap: 16px;
+          gap: 20px;
+          font: inherit;
+          color: inherit;
+          text-align: left;
+          background: none;
+          border: none;
+          padding: 18px 24px;
+          cursor: pointer;
+        }
+        .fg-course-row:hover { background: #FBFAFA; }
+        .fg-course-card:first-child .fg-course-row { border-radius: 8px 8px 0 0; }
+        .fg-course-card:last-child .fg-course-row[aria-expanded="false"] { border-radius: 0 0 8px 8px; }
+        .fg-root .fg-course-row:focus-visible { outline-offset: -3px; }
+        .fg-course-main { flex: 1; min-width: 0; }
+        .fg-course-title {
+          display: block;
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: 20px;
+          line-height: 1.25;
+        }
+        .fg-course-meta {
+          display: flex;
           flex-wrap: wrap;
+          gap: 4px 16px;
+          margin-top: 4px;
+          font-size: 13px;
+          color: var(--ink-soft);
         }
-        .fg-course-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
-        .fg-course-title { font-size: 16px; font-weight: 600; color: #111; }
-        .fg-tahun-pill {
-          font-size: 11px;
-          font-weight: 500;
-          color: #555;
-          background: #f0ede8;
-          border-radius: 999px;
-          padding: 2px 10px;
-        }
-        .fg-status-pill {
-          font-size: 11px;
-          font-weight: 500;
-          border-radius: 999px;
-          padding: 2px 10px;
-        }
-        .fg-status-pill.published { background: #f0faf5; color: #1f6b45; border: 0.5px solid #a8d8bc; }
-        .fg-status-pill.draft { background: #fdf8ee; color: #8a6200; border: 0.5px solid #e8d08a; }
+        .fg-course-meta .fg-state { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+        .fg-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+        .fg-state.published { color: #1F6B45; }
+        .fg-state.draft { color: var(--wine); }
+        .fg-chev { flex-shrink: 0; color: var(--ink-soft); transition: transform .15s; }
+        .fg-course-row[aria-expanded="true"] .fg-chev { transform: rotate(180deg); }
 
-        .fg-course-weights { font-size: 12px; color: #666666; font-weight: 300; }
-        .fg-student-count { font-size: 12px; font-weight: 500; color: #666; white-space: nowrap; }
+        .fg-panel { padding-bottom: 4px; }
+        .fg-course-actions {
+          display: flex;
+          align-items: center;
+          gap: 6px 18px;
+          flex-wrap: wrap;
+          padding: 0 24px 16px;
+        }
 
-        .fg-table-wrap { overflow-x: auto; }
-        .fg-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .fg-link {
+          font: inherit;
+          font-size: 14px;
+          font-weight: 500;
+          color: var(--wine);
+          background: none;
+          border: none;
+          padding: 4px 0;
+          cursor: pointer;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+          text-decoration-color: rgba(122, 35, 64, .3);
+          white-space: nowrap;
+        }
+        .fg-link:hover { text-decoration-color: var(--wine); }
+        .fg-course-actions .fg-btn { min-height: 36px; padding: 6px 14px; font-size: 13px; }
+
+        /* Ledger table */
+        .fg-table-wrap { overflow-x: auto; border-top: 1px solid var(--line); }
+        .fg-table {
+          width: 100%;
+          border-collapse: separate;
+          border-spacing: 0;
+          font-size: 14px;
+          font-variant-numeric: tabular-nums;
+        }
         .fg-table th {
           text-align: left;
-          padding: 10px 12px;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 500;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: #666666;
-          background: #faf9f6;
-          border-bottom: 0.5px solid rgba(0,0,0,0.06);
+          color: var(--ink-soft);
+          padding: 8px 12px;
           white-space: nowrap;
+          border-bottom: 1px solid var(--line);
+          background: var(--paper);
+          vertical-align: bottom;
         }
-        .fg-table th.num, .fg-table td.num { text-align: right; }
-        .fg-table th.fg-sortable { cursor: pointer; user-select: none; }
-        .fg-table th.fg-sortable:hover { color: #111; }
         .fg-table td {
-          padding: 10px 12px;
-          border-bottom: 0.5px solid rgba(0,0,0,0.04);
-          color: #222;
+          padding: 11px 12px;
+          border-bottom: 1px solid var(--line);
           white-space: nowrap;
+          background: var(--paper);
         }
         .fg-table tbody tr:last-child td { border-bottom: none; }
-        .fg-table tbody tr:hover { background: #faf9f6; }
-        .fg-table td.muted { color: #6b6b6b; font-size: 12px; }
-        .fg-table td.mono { font-family: monospace; font-size: 12px; color: #555; }
-        .fg-table td.name { font-weight: 500; color: #111; white-space: normal; min-width: 150px; }
-        .fg-table td.num { font-family: 'Monaco', 'Courier', monospace; font-size: 12.5px; }
-        .fg-table td.sub { color: #666; }
-        .fg-table td.final { font-weight: 600; color: #1f6b45; }
+        .fg-table tbody tr:hover td { background: #FBFAFA; }
+        .fg-table th.num, .fg-table td.num { text-align: right; }
+        .fg-table td.muted { color: var(--ink-soft); font-size: 13px; }
+        .fg-table td.mono { color: var(--ink-soft); }
+        .fg-table th:first-child, .fg-table td:first-child { padding-left: 24px; }
+        .fg-table th:last-child, .fg-table td:last-child { padding-right: 24px; }
 
-        .fg-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-        .fg-btn-sm {
+        .fg-table .fg-group th { border-bottom: none; padding-top: 12px; padding-bottom: 0; }
+        .fg-table .fg-group th.fg-band {
+          text-align: center;
+          font-weight: 600;
+          color: var(--ink);
+          font-size: 12px;
+        }
+        .fg-band span { display: block; padding-bottom: 6px; border-bottom: 1px solid var(--line-strong); }
+        .fg-col-w { display: block; font-weight: 400; color: #8C827D; margin-top: 2px; }
+        .fg-table .sub { color: var(--ink-soft); background: #FAF8F7; }
+        .fg-table tbody tr:hover td.sub { background: #F5F2F1; }
+        .fg-table th.sub { background: #FAF8F7; }
+        .fg-table .gap-l { border-left: 1px solid var(--line); }
+
+        .fg-student { min-width: 200px; white-space: normal; }
+        .fg-student-name { display: block; font-weight: 500; color: var(--ink); line-height: 1.35; }
+        .fg-student-nrp { display: block; font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+
+        .fg-table td.final {
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: 18px;
+          color: var(--wine);
+          font-variant-numeric: lining-nums tabular-nums;
+          border-left: 1px solid var(--line);
+        }
+        .fg-table th.final-h { border-left: 1px solid var(--line); color: var(--wine); font-weight: 600; }
+        .fg-manual {
           font-family: 'Sora', system-ui, sans-serif;
           font-size: 11px;
           font-weight: 500;
-          border-radius: 6px;
-          padding: 4px 10px;
+          color: var(--ink-soft);
+          margin-right: 6px;
+          vertical-align: 2px;
+        }
+
+        .fg-sort {
+          font: inherit;
+          color: inherit;
+          background: none;
+          border: none;
+          padding: 2px 0;
           cursor: pointer;
-          border: 0.5px solid rgba(0,0,0,0.14);
-          background: #fff;
-          color: #333;
-          transition: all 0.15s;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
         }
-        .fg-btn-sm:hover { border-color: #111; color: #111; }
-        .fg-btn-sm.danger { color: #b42318; border-color: rgba(180,35,24,0.25); }
-        .fg-btn-sm.danger:hover { background: #fef3f2; border-color: #b42318; }
-        .fg-btn-sm:disabled { opacity: 0.5; cursor: not-allowed; }
+        .fg-sort:hover { color: var(--ink); }
+        .fg-sort[data-active="true"] { color: var(--ink); font-weight: 600; }
+        .fg-sort-sep { margin: 0 8px; color: var(--line-strong); }
 
-        .fg-empty, .fg-course-empty {
-          background: #fff;
-          border: 0.5px solid rgba(0,0,0,0.07);
-          border-radius: 12px;
-          padding: 48px 24px;
-          text-align: center;
-          color: #666666;
-          font-size: 14px;
-          font-weight: 300;
+        .fg-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+        .fg-row-actions .fg-link { font-size: 13px; }
+        .fg-row-actions .fg-link.danger { color: var(--red); text-decoration-color: rgba(180, 35, 24, .3); }
+        .fg-row-actions .fg-link:disabled { opacity: .5; cursor: not-allowed; }
+
+        .fg-empty {
+          background: var(--paper);
+          border: 1px solid var(--line);
+          border-radius: 8px;
+          padding: 28px 24px;
+          font-size: 15px;
+          line-height: 1.6;
+          color: var(--ink-soft);
         }
-        .fg-course-empty { border: none; border-radius: 0; padding: 32px 24px; }
+        .fg-course-empty { padding: 4px 24px 24px; font-size: 14px; color: var(--ink-soft); }
 
+        /* Small buttons (also used by the import modal) */
+        .fg-btn-sm {
+          font: inherit;
+          font-size: 13px;
+          font-weight: 500;
+          border-radius: 6px;
+          padding: 6px 12px;
+          cursor: pointer;
+          border: 1px solid var(--line-strong);
+          background: var(--paper);
+          color: var(--ink);
+        }
+        .fg-btn-sm:hover { border-color: var(--ink-soft); }
+        .fg-btn-sm:disabled { opacity: .5; cursor: not-allowed; }
+
+        /* Dialogs */
         .fg-modal-backdrop {
           position: fixed;
           inset: 0;
-          background: rgba(0,0,0,0.4);
+          background: rgba(43, 37, 34, .45);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -383,120 +488,153 @@ export default async function FinalGradesPage() {
           padding: 20px;
         }
         .fg-modal {
-          background: #fff;
-          border-radius: 14px;
+          background: var(--paper);
+          border-radius: 10px;
           width: 100%;
-          max-width: 520px;
-          padding: 24px;
-          box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+          max-width: 540px;
+          max-height: calc(100dvh - 40px);
+          overflow-y: auto;
+          padding: 24px 28px 28px;
+          box-shadow: 0 18px 48px rgba(58, 18, 32, .22);
         }
         .fg-modal-header {
           display: flex;
-          align-items: center;
+          align-items: flex-start;
           justify-content: space-between;
-          margin-bottom: 18px;
+          gap: 16px;
+          margin-bottom: 20px;
         }
-        .fg-modal-title { font-size: 17px; font-weight: 600; color: #111; }
+        .fg-modal-title {
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: 22px;
+          line-height: 1.2;
+        }
         .fg-modal-close {
+          flex-shrink: 0;
+          width: 32px;
+          height: 32px;
+          display: grid;
+          place-items: center;
+          font-size: 22px;
+          line-height: 1;
+          color: var(--ink-soft);
           background: none;
           border: none;
-          font-size: 20px;
-          color: #666666;
+          border-radius: 6px;
           cursor: pointer;
-          line-height: 1;
         }
-        .fg-modal-close:hover { color: #111; }
+        .fg-modal-close:hover { background: var(--ground); color: var(--ink); }
 
-        .fg-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .fg-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .fg-form-full { grid-column: 1 / -1; }
-        .fg-form-field { display: flex; flex-direction: column; gap: 5px; }
+        .fg-form-field { display: flex; flex-direction: column; gap: 6px; }
+        .fg-form-section {
+          grid-column: 1 / -1;
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--ink);
+          border-top: 1px solid var(--line);
+          padding-top: 14px;
+        }
+        .fg-form-divider { border-top: 1px solid var(--line); padding-top: 14px; }
+        .fg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        .fg-form-help { font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+        .fg-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--ink-soft); cursor: pointer; margin-top: 4px; }
+        .fg-check input { margin-top: 3px; accent-color: var(--wine); }
+        .fg-readout {
+          font-size: 14px;
+          background: var(--ground);
+          border-radius: 6px;
+          padding: 10px 12px;
+        }
+        .fg-readout strong { font-weight: 600; }
+        .fg-readout span { display: block; font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+        .fg-total { font-size: 14px; color: var(--ink-soft); }
+        .fg-total strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+        .fg-total.off strong { color: var(--red); }
         .fg-form-error {
-          background: #fef3f2;
-          color: #b42318;
-          border: 0.5px solid #fecdca;
-          border-radius: 8px;
-          padding: 9px 12px;
-          font-size: 12.5px;
-          margin-bottom: 14px;
+          background: #FEF3F2;
+          color: var(--red);
+          border-left: 3px solid var(--red);
+          border-radius: 4px;
+          padding: 10px 12px;
+          font-size: 13px;
+          line-height: 1.5;
+          margin-bottom: 16px;
         }
         .fg-modal-footer {
           display: flex;
           justify-content: flex-end;
           gap: 10px;
-          margin-top: 20px;
+          margin-top: 24px;
         }
-        .fg-btn-cancel {
-          font-family: 'Sora', system-ui, sans-serif;
-          font-size: 13px;
-          color: #666;
-          background: #fff;
-          border: 0.5px solid rgba(0,0,0,0.15);
-          border-radius: 8px;
-          padding: 9px 16px;
+        .fg-btn-cancel, .fg-btn-save {
+          font: inherit;
+          font-size: 14px;
+          font-weight: 500;
+          min-height: 40px;
+          padding: 8px 18px;
+          border-radius: 6px;
           cursor: pointer;
         }
-        .fg-btn-save {
-          font-family: 'Sora', system-ui, sans-serif;
-          font-size: 13px;
-          font-weight: 600;
-          color: #fff;
-          background: #111;
-          border: none;
-          border-radius: 8px;
-          padding: 9px 18px;
-          cursor: pointer;
-        }
-        .fg-btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
+        .fg-btn-cancel { color: var(--ink); background: var(--paper); border: 1px solid var(--line-strong); }
+        .fg-btn-cancel:hover { border-color: var(--ink-soft); }
+        .fg-btn-save { color: #fff; background: var(--wine); border: 1px solid var(--wine); }
+        .fg-btn-save:hover { background: var(--wine-deep); }
+        .fg-btn-save:disabled, .fg-btn-cancel:disabled { opacity: .5; cursor: not-allowed; }
+
+        @media (prefers-reduced-motion: reduce) { .fg-chev { transition: none; } }
 
         @media (max-width: 768px) {
-          .fg-body { padding: 24px 20px 60px; }
-          .fg-topbar { padding: 0 20px; }
-          .fg-email { display: none; }
-          .fg-stat-grid { grid-template-columns: repeat(2, 1fr); }
-          .fg-nav { gap: 12px; overflow-x: auto; }
+          .fg-tabs-in { padding: 0 16px; gap: 22px; }
+          .fg-body { padding: 28px 16px 64px; }
+          .fg-filter-group, .fg-filter-course, .fg-filter-search { flex: 1 1 100%; }
+          .fg-page-actions { width: 100%; }
+          .fg-page-actions .fg-btn { flex: 1 1 auto; justify-content: center; }
+          .fg-summary { gap: 8px 20px; }
+          .fg-toggle-all { margin-left: 0; }
+          .fg-course-row { padding: 16px; gap: 12px; }
+          .fg-course-actions { padding: 0 16px 14px; }
+          .fg-course-empty { padding: 4px 16px 20px; }
+          .fg-table th:first-child, .fg-table td:first-child { padding-left: 16px; }
+          .fg-table th:last-child, .fg-table td:last-child { padding-right: 16px; }
           .fg-form-grid { grid-template-columns: 1fr; }
+          .fg-modal { padding: 20px 18px 22px; }
+          /* Keep the student's name in view while scrolling across grades */
+          .fg-table .fg-student-h, .fg-table td.fg-student {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            min-width: 150px;
+            box-shadow: 1px 0 0 var(--line);
+          }
         }
       `}</style>
 
       <div className="fg-root">
-        <header className="fg-topbar">
-          <Link href="/dashboard" className="fg-wordmark">
-            evaluations
-          </Link>
-          <nav className="fg-nav">
-            <Link href="/admin" className="fg-nav-link">
-              Dashboard
-            </Link>
-            <Link href="/admin/evaluations" className="fg-nav-link">
-              Evaluations
-            </Link>
-            <Link href="/admin/kuliah" className="fg-nav-link">
-              Kelola Kuliah
-            </Link>
-            <Link href="/admin/final-grades" className="fg-nav-link active">
-              Nilai Akhir
-            </Link>
-            <Link href="/admin/kelompok" className="fg-nav-link">
-              Penilaian Kelompok
-            </Link>
-          </nav>
-          <div className="fg-user">
-            <span className="fg-email">{session.user.email}</span>
-            <div className="fg-avatar">{userInitial}</div>
-            <LogoutButton className="fg-logout" />
+        <AppHeader email={session.user.email} isAdmin />
+        <nav className="fg-tabs" aria-label="Menu admin">
+          <div className="fg-tabs-in">
+            {adminLinks.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="fg-tab"
+                aria-current={l.href === "/admin/final-grades" ? "page" : undefined}
+              >
+                {l.label}
+              </Link>
+            ))}
           </div>
-        </header>
+        </nav>
 
         <main className="fg-body">
-          <div className="fg-header">
-            <div>
-              <h1 className="fg-title">Nilai Akhir</h1>
-              <p className="fg-subtitle">
-                Kelola nilai akhir mahasiswa pada <code>student_final_grades</code>{" "}
-                berdasarkan mata kuliah dan tahun.
-              </p>
-            </div>
-          </div>
+          <h1 className="fg-title">Nilai akhir</h1>
+          <p className="fg-lede">
+            Nilai akhir dihitung dari tugas dan ujian tengah serta akhir semester sesuai bobot
+            tiap mata kuliah. Mahasiswa baru bisa melihatnya setelah mata kuliah dipublikasikan.
+          </p>
 
           <FinalGradesClient
             courses={courses}

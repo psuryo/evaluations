@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import FinalGradeImportModal from "./FinalGradeImportModal"
 import {
@@ -109,6 +109,9 @@ export default function FinalGradesClient({
   const [selectedTahun, setSelectedTahun] = useState<string>("ALL")
   const [selectedCourseId, setSelectedCourseId] = useState<string>("ALL")
   const [searchQuery, setSearchQuery] = useState<string>("")
+  // Courses start collapsed. While searching or viewing one course they open by
+  // default; an explicit click always wins.
+  const [openOverrides, setOpenOverrides] = useState<Record<number, boolean>>({})
   const [sortKey, setSortKey] = useState<SortKey>("nrp")
   const [sortDir, setSortDir] = useState<SortDir>("asc")
 
@@ -242,10 +245,17 @@ export default function FinalGradesClient({
     }
   }, [filteredCourses])
 
-  const sortIndicator = (key: SortKey) => {
-    if (sortKey !== key) return ""
-    return sortDir === "asc" ? " ↑" : " ↓"
-  }
+  // Escape closes whichever dialog is open, unless it is mid-save.
+  useEffect(() => {
+    if (!formState && !weightState) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      if (formState && !isSaving) setFormState(null)
+      else if (weightState && !isSavingWeights) setWeightState(null)
+    }
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
+  }, [formState, weightState, isSaving, isSavingWeights])
 
   const openCreateModal = (presetCourseId?: number) => {
     setFormError("")
@@ -284,7 +294,7 @@ export default function FinalGradesClient({
       id: row.id,
       idkuliah: String(course.idkuliah),
       nrp: row.nrp,
-      studentName: `${row.nrp} — ${row.nama}`,
+      studentName: `${row.nama} (${row.nrp})`,
       courseLabel: `${course.matkul} (${course.tahun})`,
       midAssignmentGrade: toInputValue(row.midAssignmentGrade),
       midExamGrade: toInputValue(row.midExamGrade),
@@ -458,347 +468,448 @@ export default function FinalGradesClient({
     }
   }
 
+  const autoOpen = searchQuery.trim() !== "" || selectedCourseId !== "ALL"
+  const isCourseOpen = (id: number) => openOverrides[id] ?? autoOpen
+  const toggleCourse = (id: number) =>
+    setOpenOverrides((prev) => ({ ...prev, [id]: !(prev[id] ?? autoOpen) }))
+  const allOpen = filteredCourses.length > 0 && filteredCourses.every((c) => isCourseOpen(c.idkuliah))
+  const setAllCourses = (open: boolean) =>
+    setOpenOverrides((prev) => {
+      const next = { ...prev }
+      for (const c of filteredCourses) next[c.idkuliah] = open
+      return next
+    })
+
+  const weightTotal = weightState
+    ? (Number(weightState.midAssignment) || 0) +
+      (Number(weightState.midExam) || 0) +
+      (Number(weightState.finalAssignment) || 0) +
+      (Number(weightState.finalExam) || 0)
+    : 0
+
+  const sortButton = (key: SortKey, label: string) => (
+    <button
+      type="button"
+      className="fg-sort"
+      data-active={sortKey === key}
+      onClick={() => handleSort(key)}
+      aria-label={`Urutkan berdasarkan ${label}`}
+    >
+      {label}
+      {sortKey === key && (
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+          <path
+            d={sortDir === "asc" ? "M2 6.5 5 3.5l3 3" : "M2 3.5 5 6.5l3-3"}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+    </button>
+  )
+
+  const ariaSort = (key: SortKey) =>
+    sortKey === key ? (sortDir === "asc" ? "ascending" : "descending") : undefined
+
+  const gradeInput = (
+    id: string,
+    label: string,
+    field: "midAssignmentGrade" | "midExamGrade" | "finalAssignmentGrade" | "finalExamGrade"
+  ) =>
+    formState && (
+      <div className="fg-form-field">
+        <label htmlFor={id} className="fg-filter-label">
+          {label}
+        </label>
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          step="0.01"
+          min="0"
+          max="100"
+          className="fg-input"
+          placeholder="0–100"
+          value={formState[field]}
+          onChange={(e) => setFormState({ ...formState, [field]: e.target.value })}
+        />
+      </div>
+    )
+
+  const weightInput = (
+    id: string,
+    label: string,
+    field: "midAssignment" | "midExam" | "finalAssignment" | "finalExam"
+  ) =>
+    weightState && (
+      <div className="fg-form-field">
+        <label htmlFor={id} className="fg-filter-label">
+          {label} <span className="fg-hint">(%)</span>
+        </label>
+        <input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          min="0"
+          max="100"
+          step="1"
+          required
+          className="fg-input"
+          value={weightState[field]}
+          onChange={(e) => setWeightState({ ...weightState, [field]: e.target.value })}
+        />
+      </div>
+    )
+
   return (
     <div className="fg-content">
-      {/* Filter Bar */}
-      <div className="fg-filters">
-        <div className="fg-filter-group">
-          <label htmlFor="fg-tahun" className="fg-filter-label">
-            Tahun
-          </label>
-          <select
-            id="fg-tahun"
-            className="fg-select"
-            value={selectedTahun}
-            onChange={(e) => handleTahunChange(e.target.value)}
-          >
-            <option value="ALL">Semua Tahun ({tahunOptions.length})</option>
-            {tahunOptions.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+      <div className="fg-toolbar">
+        <div className="fg-filters" role="search">
+          <div className="fg-filter-group">
+            <label htmlFor="fg-tahun" className="fg-filter-label">
+              Tahun
+            </label>
+            <select
+              id="fg-tahun"
+              className="fg-select"
+              value={selectedTahun}
+              onChange={(e) => handleTahunChange(e.target.value)}
+            >
+              <option value="ALL">Semua tahun</option>
+              {tahunOptions.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="fg-filter-group fg-filter-course">
+            <label htmlFor="fg-matkul" className="fg-filter-label">
+              Mata kuliah
+            </label>
+            <select
+              id="fg-matkul"
+              className="fg-select"
+              value={selectedCourseId}
+              onChange={(e) => setSelectedCourseId(e.target.value)}
+            >
+              <option value="ALL">Semua mata kuliah ({courseOptions.length})</option>
+              {courseOptions.map((c) => (
+                <option key={c.idkuliah} value={String(c.idkuliah)}>
+                  {c.matkul} ({c.tahun}), {c.students.length} mahasiswa
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="fg-filter-group fg-filter-search">
+            <label htmlFor="fg-search" className="fg-filter-label">
+              Cari mahasiswa
+            </label>
+            <input
+              id="fg-search"
+              type="search"
+              className="fg-input"
+              placeholder="NRP atau nama"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
         </div>
 
-        <div className="fg-filter-group fg-filter-course">
-          <label htmlFor="fg-matkul" className="fg-filter-label">
-            Mata Kuliah
-          </label>
-          <select
-            id="fg-matkul"
-            className="fg-select"
-            value={selectedCourseId}
-            onChange={(e) => setSelectedCourseId(e.target.value)}
-          >
-            <option value="ALL">
-              Semua Mata Kuliah ({courseOptions.length})
-            </option>
-            {courseOptions.map((c) => (
-              <option key={c.idkuliah} value={String(c.idkuliah)}>
-                {c.matkul} ({c.tahun}) — {c.students.length} mhs
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="fg-filter-group fg-filter-search">
-          <label htmlFor="fg-search" className="fg-filter-label">
-            Cari Mahasiswa
-          </label>
-          <input
-            id="fg-search"
-            type="text"
-            className="fg-input"
-            placeholder="Cari NRP atau nama..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className="fg-page-actions">
           <button
             type="button"
-            className="fg-btn-add"
-            style={{ background: "#fff", color: "#111", border: "0.5px solid rgba(0,0,0,0.18)" }}
+            className="fg-btn"
             onClick={handleDownloadTemplateTop}
             disabled={allCourses.length === 0}
           >
-            📄 Download Template
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Unduh templat
           </button>
           <button
             type="button"
-            className="fg-btn-add"
-            style={{ background: "#fff", color: "#111", border: "0.5px solid rgba(0,0,0,0.18)" }}
+            className="fg-btn"
             onClick={() => openImportModal()}
             disabled={allCourses.length === 0}
           >
-            📥 Import Nilai
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 10.5v-8M4.5 6 8 2.5 11.5 6M3 13.5h10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Impor dari Excel
           </button>
           <button
             type="button"
-            className="fg-btn-add"
+            className="fg-btn primary"
             onClick={() => openCreateModal()}
             disabled={allCourses.length === 0 || allStudents.length === 0}
           >
-            + Tambah Nilai
+            Tambah nilai
           </button>
         </div>
       </div>
 
-      {/* Summary Stats */}
-      <div className="fg-stat-grid">
-        <div className="fg-stat-card">
-          <p className="fg-stat-label">Total Nilai</p>
-          <p className="fg-stat-val">{stats.count}</p>
-          <p className="fg-stat-sub">
-            dari {filteredCourses.length} mata kuliah
-          </p>
-        </div>
-        <div className="fg-stat-card">
-          <p className="fg-stat-label">Rata-rata Final</p>
-          <p className="fg-stat-val fg-val-green">
-            {stats.count > 0 ? stats.avg.toFixed(2) : "—"}
-          </p>
-          <p className="fg-stat-sub">nilai akhir terfilter</p>
-        </div>
-        <div className="fg-stat-card">
-          <p className="fg-stat-label">Nilai Tertinggi</p>
-          <p className="fg-stat-val">
-            {stats.count > 0 ? stats.max.toFixed(2) : "—"}
-          </p>
-          <p className="fg-stat-sub">nilai akhir tertinggi</p>
-        </div>
-        <div className="fg-stat-card">
-          <p className="fg-stat-label">Nilai Terendah</p>
-          <p className="fg-stat-val">
-            {stats.count > 0 ? stats.min.toFixed(2) : "—"}
-          </p>
-          <p className="fg-stat-sub">nilai akhir terendah</p>
-        </div>
+      <div className="fg-summary" aria-live="polite">
+        <span className="fg-summary-item">
+          <span className="fg-summary-val">{stats.count}</span>
+          nilai dari {filteredCourses.length} mata kuliah
+        </span>
+        {stats.count > 0 && (
+          <>
+            <span className="fg-summary-item avg">
+              Rata-rata <span className="fg-summary-val">{stats.avg.toFixed(2)}</span>
+            </span>
+            <span className="fg-summary-item">
+              Tertinggi <span className="fg-summary-val">{stats.max.toFixed(2)}</span>
+            </span>
+            <span className="fg-summary-item">
+              Terendah <span className="fg-summary-val">{stats.min.toFixed(2)}</span>
+            </span>
+          </>
+        )}
+        {filteredCourses.length > 1 && (
+          <button type="button" className="fg-link fg-toggle-all" onClick={() => setAllCourses(!allOpen)}>
+            {allOpen ? "Tutup semua" : "Buka semua"}
+          </button>
+        )}
       </div>
 
-      {/* Course Tables */}
       {filteredCourses.length === 0 ? (
-        <div className="fg-empty">
-          Tidak ada data pada <code>student_final_grades</code> yang sesuai
-          dengan filter mata kuliah dan tahun.
-        </div>
+        <p className="fg-empty">
+          {courses.length === 0
+            ? "Belum ada nilai akhir. Mulai dengan Impor dari Excel atau Tambah nilai."
+            : "Tidak ada nilai yang cocok dengan filter ini. Ubah tahun, mata kuliah, atau kata pencarian."}
+        </p>
       ) : (
         <div className="fg-course-list">
-          {filteredCourses.map((course) => (
-            <section key={course.idkuliah} className="fg-course-card">
-              <div className="fg-course-header">
-                <div>
-                  <div className="fg-course-title-row">
-                    <h2 className="fg-course-title">{course.matkul}</h2>
-                    <span className="fg-tahun-pill">{course.tahun}</span>
-                    <span
-                      className={`fg-status-pill ${
-                        course.isPublished ? "published" : "draft"
-                      }`}
-                    >
-                      {course.isPublished ? "Published" : "Draft"}
-                    </span>
-                  </div>
-                  <p className="fg-course-weights">
-                    Bobot: Tugas UTS {course.weights.midAssignment}% · UTS{" "}
-                    {course.weights.midExam}% · Tugas UAS{" "}
-                    {course.weights.finalAssignment}% · UAS{" "}
-                    {course.weights.finalExam}%
-                  </p>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                  <span className="fg-student-count">
-                    {course.students.length} mahasiswa
-                  </span>
+          {filteredCourses.map((course) => {
+            const w = course.weights
+            const titleId = `fg-course-${course.idkuliah}`
+            const panelId = `fg-panel-${course.idkuliah}`
+            const open = isCourseOpen(course.idkuliah)
+            return (
+              <section key={course.idkuliah} className="fg-course-card" aria-labelledby={titleId}>
+                <h2 className="fg-course-h">
                   <button
                     type="button"
-                    className="fg-btn-sm"
-                    style={
-                      course.isPublished
-                        ? { color: "#92400e", background: "#fffbeb", borderColor: "#fde68a" }
-                        : { color: "#065f46", background: "#ecfdf5", borderColor: "#a7f3d0", fontWeight: 600 }
-                    }
+                    id={titleId}
+                    className="fg-course-row"
+                    aria-expanded={open}
+                    aria-controls={panelId}
+                    onClick={() => toggleCourse(course.idkuliah)}
+                  >
+                    <span className="fg-course-main">
+                      <span className="fg-course-title">{course.matkul}</span>
+                      <span className="fg-course-meta">
+                        <span>{course.tahun}</span>
+                        <span>{course.students.length} mahasiswa</span>
+                        <span className={`fg-state ${course.isPublished ? "published" : "draft"}`}>
+                          {course.isPublished ? "Terlihat oleh mahasiswa" : "Draf, belum terlihat"}
+                        </span>
+                      </span>
+                    </span>
+                    <svg className="fg-chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                </h2>
+
+                {open && (
+                <div id={panelId} className="fg-panel">
+                <div className="fg-course-actions">
+                  <button type="button" className="fg-link" onClick={() => openCreateModal(course.idkuliah)}>
+                    Tambah mahasiswa
+                  </button>
+                  <button type="button" className="fg-link" onClick={() => openWeightModal(course)}>
+                    Ubah bobot
+                  </button>
+                  <button
+                    type="button"
+                    className="fg-link"
+                    onClick={() => openImportModal(course.idkuliah)}
+                    title="Isi nilai yang masih kosong dari file Excel"
+                  >
+                    Isi dari Excel
+                  </button>
+                  <button
+                    type="button"
+                    className={`fg-btn ${course.isPublished ? "" : "primary"}`}
                     disabled={togglingPublishId === course.idkuliah}
                     onClick={() => handleTogglePublish(course)}
                   >
                     {togglingPublishId === course.idkuliah
-                      ? "..."
+                      ? "Menyimpan..."
                       : course.isPublished
-                        ? "🔒 Tarik Publikasi"
-                        : "🚀 Publikasikan"}
-                  </button>
-                  <button
-                    type="button"
-                    className="fg-btn-sm"
-                    onClick={() => openCreateModal(course.idkuliah)}
-                  >
-                    + Tambah Mahasiswa
-                  </button>
-                  <button
-                    type="button"
-                    className="fg-btn-sm"
-                    onClick={() => openWeightModal(course)}
-                  >
-                    Edit Bobot
-                  </button>
-                  <button
-                    type="button"
-                    className="fg-btn-sm"
-                    onClick={() => openImportModal(course.idkuliah)}
-                    title="Isi nilai yang masih kosong dari file Excel"
-                  >
-                    📥 Isi Nilai dari Excel
+                        ? "Tarik publikasi"
+                        : "Publikasikan"}
                   </button>
                 </div>
-              </div>
 
-              {course.students.length === 0 ? (
-                <div className="fg-course-empty">
-                  Belum ada data nilai akhir untuk mata kuliah ini.
-                </div>
-              ) : (
-                <div className="fg-table-wrap">
-                  <table className="fg-table">
-                    <thead>
-                      <tr>
-                        <th style={{ width: 40 }}>#</th>
-                        <th
-                          className="fg-sortable"
-                          onClick={() => handleSort("nrp")}
-                        >
-                          NRP{sortIndicator("nrp")}
-                        </th>
-                        <th
-                          className="fg-sortable"
-                          onClick={() => handleSort("nama")}
-                        >
-                          Nama{sortIndicator("nama")}
-                        </th>
-                        <th className="num">Tugas UTS</th>
-                        <th className="num">UTS</th>
-                        <th className="num">STS</th>
-                        <th className="num">Tugas UAS</th>
-                        <th className="num">UAS</th>
-                        <th className="num">SAS</th>
-                        <th
-                          className="num fg-sortable"
-                          onClick={() => handleSort("finalGrade")}
-                        >
-                          Final Grade{sortIndicator("finalGrade")}
-                        </th>
-                        <th className="num">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {course.students.map((row, idx) => (
-                        <tr key={row.id}>
-                          <td className="muted">{idx + 1}</td>
-                          <td className="mono">{row.nrp}</td>
-                          <td className="name">{row.nama}</td>
-                          <td className="num">
-                            {formatScore(row.midAssignmentGrade)}
-                          </td>
-                          <td className="num">
-                            {formatScore(row.midExamGrade)}
-                          </td>
-                          <td className="num sub">{row.sts.toFixed(2)}</td>
-                          <td className="num">
-                            {formatScore(row.finalAssignmentGrade)}
-                          </td>
-                          <td className="num">
-                            {formatScore(row.finalExamGrade)}
-                          </td>
-                          <td className="num sub">{row.sas.toFixed(2)}</td>
-                          <td className="num final">
-                            {row.finalGrade.toFixed(2)}
-                          </td>
-                          <td className="num">
-                            <div className="fg-actions">
-                              <button
-                                type="button"
-                                className="fg-btn-sm"
-                                onClick={() => openEditModal(course, row)}
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                className="fg-btn-sm danger"
-                                disabled={deletingId === row.id}
-                                onClick={() => handleDelete(row, course.matkul)}
-                              >
-                                {deletingId === row.id ? "..." : "Hapus"}
-                              </button>
-                            </div>
-                          </td>
+                {course.students.length === 0 ? (
+                  <p className="fg-course-empty">
+                    Belum ada nilai untuk mata kuliah ini. Gunakan Tambah mahasiswa atau Isi dari Excel.
+                  </p>
+                ) : (
+                  <div className="fg-table-wrap">
+                    <table className="fg-table">
+                      <thead>
+                        <tr className="fg-group">
+                          <th rowSpan={2} style={{ width: 40 }}>
+                            #
+                          </th>
+                          <th rowSpan={2} className="fg-student-h" aria-sort={ariaSort("nama") ?? ariaSort("nrp")}>
+                            {sortButton("nama", "Nama")}
+                            <span className="fg-sort-sep" aria-hidden="true">/</span>
+                            {sortButton("nrp", "NRP")}
+                          </th>
+                          <th colSpan={3} scope="colgroup" className="fg-band gap-l">
+                            <span>Tengah semester</span>
+                          </th>
+                          <th colSpan={3} scope="colgroup" className="fg-band gap-l">
+                            <span>Akhir semester</span>
+                          </th>
+                          <th rowSpan={2} className="num final-h" aria-sort={ariaSort("finalGrade")}>
+                            {sortButton("finalGrade", "Nilai akhir")}
+                          </th>
+                          <th rowSpan={2} className="num">
+                            <span className="fg-sr">Aksi</span>
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                        <tr>
+                          <th className="num gap-l">
+                            Tugas<span className="fg-col-w">{w.midAssignment}%</span>
+                          </th>
+                          <th className="num">
+                            UTS<span className="fg-col-w">{w.midExam}%</span>
+                          </th>
+                          <th className="num sub">
+                            STS<span className="fg-col-w">subtotal</span>
+                          </th>
+                          <th className="num gap-l">
+                            Tugas<span className="fg-col-w">{w.finalAssignment}%</span>
+                          </th>
+                          <th className="num">
+                            UAS<span className="fg-col-w">{w.finalExam}%</span>
+                          </th>
+                          <th className="num sub">
+                            SAS<span className="fg-col-w">subtotal</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {course.students.map((row, idx) => (
+                          <tr key={row.id}>
+                            <td className="muted">{idx + 1}</td>
+                            <td className="fg-student">
+                              <span className="fg-student-name">{row.nama}</span>
+                              <span className="fg-student-nrp">{row.nrp}</span>
+                            </td>
+                            <td className="num gap-l">{formatScore(row.midAssignmentGrade)}</td>
+                            <td className="num">{formatScore(row.midExamGrade)}</td>
+                            <td className="num sub">{row.sts.toFixed(2)}</td>
+                            <td className="num gap-l">{formatScore(row.finalAssignmentGrade)}</td>
+                            <td className="num">{formatScore(row.finalExamGrade)}</td>
+                            <td className="num sub">{row.sas.toFixed(2)}</td>
+                            <td className="num final">
+                              {row.storedFinalGrade !== null && (
+                                <span
+                                  className="fg-manual"
+                                  title="Diisi manual, tidak dihitung dari bobot"
+                                >
+                                  manual
+                                </span>
+                              )}
+                              {row.finalGrade.toFixed(2)}
+                            </td>
+                            <td className="num">
+                              <div className="fg-row-actions">
+                                <button
+                                  type="button"
+                                  className="fg-link"
+                                  onClick={() => openEditModal(course, row)}
+                                  aria-label={`Ubah nilai ${row.nama}`}
+                                >
+                                  Ubah
+                                </button>
+                                <button
+                                  type="button"
+                                  className="fg-link danger"
+                                  disabled={deletingId === row.id}
+                                  onClick={() => handleDelete(row, course.matkul)}
+                                  aria-label={`Hapus nilai ${row.nama}`}
+                                >
+                                  {deletingId === row.id ? "Menghapus..." : "Hapus"}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
                 </div>
-              )}
-            </section>
-          ))}
+                )}
+              </section>
+            )
+          })}
         </div>
       )}
 
-      {/* Create / Edit Modal */}
+      {/* Create / Edit dialog */}
       {formState && (
-        <div
-          className="fg-modal-backdrop"
-          onClick={() => !isSaving && setFormState(null)}
-        >
-          <div className="fg-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="fg-modal-backdrop" onClick={() => !isSaving && setFormState(null)}>
+          <div
+            className="fg-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="fg-grade-title"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="fg-modal-header">
-              <h3 className="fg-modal-title">
-                {formState.mode === "create"
-                  ? "Tambah Nilai Akhir"
-                  : "Edit Nilai Akhir"}
+              <h3 id="fg-grade-title" className="fg-modal-title">
+                {formState.mode === "create" ? "Tambah nilai akhir" : "Ubah nilai akhir"}
               </h3>
               <button
                 type="button"
                 className="fg-modal-close"
+                aria-label="Tutup"
                 onClick={() => !isSaving && setFormState(null)}
               >
                 ×
               </button>
             </div>
 
-            {formError && <div className="fg-form-error">{formError}</div>}
+            {formError && <div className="fg-form-error" role="alert">{formError}</div>}
 
             <form onSubmit={handleSave}>
               <div className="fg-form-grid">
                 {formState.mode === "create" ? (
                   <>
                     <div className="fg-form-field fg-form-full">
-                      <label className="fg-filter-label">Mata Kuliah</label>
+                      <label htmlFor="fg-f-course" className="fg-filter-label">
+                        Mata kuliah
+                      </label>
                       <select
+                        id="fg-f-course"
                         className="fg-select"
                         value={formState.idkuliah}
-                        onChange={(e) =>
-                          setFormState({ ...formState, idkuliah: e.target.value })
-                        }
+                        onChange={(e) => setFormState({ ...formState, idkuliah: e.target.value })}
                         required
                       >
                         {modalCourseOptions.map((c) => (
                           <option key={c.idkuliah} value={String(c.idkuliah)}>
-                            {c.matkul} ({c.tahun}){c.hasFinalGrades ? " — sudah ada nilai" : ""}
+                            {c.matkul} ({c.tahun}){c.hasFinalGrades ? ", sudah ada nilai" : ""}
                           </option>
                         ))}
                       </select>
-                      <label
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 6,
-                          fontSize: 12,
-                          color: "#666",
-                          marginTop: 4,
-                          cursor: "pointer",
-                        }}
-                      >
+                      <label className="fg-check">
                         <input
                           type="checkbox"
                           checked={onlyUnusedCourses}
@@ -814,295 +925,123 @@ export default function FinalGradesClient({
                             }
                           }}
                         />
-                        <span>
-                          Hanya tampilkan kuliah yang belum digunakan di Final Grades ({unusedCourses.length})
-                        </span>
+                        <span>Hanya mata kuliah yang belum punya nilai akhir ({unusedCourses.length})</span>
                       </label>
                     </div>
                     <div className="fg-form-field fg-form-full">
-                      <label className="fg-filter-label">Mahasiswa</label>
+                      <label htmlFor="fg-f-student" className="fg-filter-label">
+                        Mahasiswa
+                      </label>
                       <select
+                        id="fg-f-student"
                         className="fg-select"
                         value={formState.nrp}
-                        onChange={(e) =>
-                          setFormState({ ...formState, nrp: e.target.value })
-                        }
+                        onChange={(e) => setFormState({ ...formState, nrp: e.target.value })}
                         required
                       >
                         {allStudents.map((s) => (
                           <option key={s.nrp} value={s.nrp}>
-                            {s.nrp} — {s.nama}
+                            {s.nrp}, {s.nama}
                           </option>
                         ))}
                       </select>
                     </div>
                   </>
                 ) : (
-                  <div className="fg-form-field fg-form-full">
-                    <label className="fg-filter-label">Mahasiswa &amp; Kuliah</label>
-                    <div
-                      style={{
-                        fontSize: 13,
-                        color: "#333",
-                        background: "#faf9f6",
-                        padding: "9px 12px",
-                        borderRadius: 8,
-                        border: "0.5px solid rgba(0,0,0,0.08)",
-                      }}
-                    >
-                      <div>
-                        <strong>{formState.studentName}</strong>
-                      </div>
-                      <div style={{ fontSize: 12, color: "#5f5f5f", marginTop: 2 }}>
-                        {formState.courseLabel}
-                      </div>
-                    </div>
+                  <div className="fg-readout fg-form-full">
+                    <strong>{formState.studentName}</strong>
+                    <span>{formState.courseLabel}</span>
                   </div>
                 )}
 
-                <div className="fg-form-field">
-                  <label className="fg-filter-label">Tugas UTS</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    className="fg-input"
-                    placeholder="0 – 100"
-                    value={formState.midAssignmentGrade}
-                    onChange={(e) =>
-                      setFormState({
-                        ...formState,
-                        midAssignmentGrade: e.target.value,
-                      })
-                    }
-                  />
-                </div>
+                <p className="fg-form-section">Tengah semester</p>
+                {gradeInput("fg-f-ma", "Tugas", "midAssignmentGrade")}
+                {gradeInput("fg-f-me", "UTS", "midExamGrade")}
 
-                <div className="fg-form-field">
-                  <label className="fg-filter-label">UTS</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    className="fg-input"
-                    placeholder="0 – 100"
-                    value={formState.midExamGrade}
-                    onChange={(e) =>
-                      setFormState({
-                        ...formState,
-                        midExamGrade: e.target.value,
-                      })
-                    }
-                  />
-                </div>
+                <p className="fg-form-section">Akhir semester</p>
+                {gradeInput("fg-f-fa", "Tugas", "finalAssignmentGrade")}
+                {gradeInput("fg-f-fe", "UAS", "finalExamGrade")}
 
-                <div className="fg-form-field">
-                  <label className="fg-filter-label">Tugas UAS</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    className="fg-input"
-                    placeholder="0 – 100"
-                    value={formState.finalAssignmentGrade}
-                    onChange={(e) =>
-                      setFormState({
-                        ...formState,
-                        finalAssignmentGrade: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-
-                <div className="fg-form-field">
-                  <label className="fg-filter-label">UAS</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    className="fg-input"
-                    placeholder="0 – 100"
-                    value={formState.finalExamGrade}
-                    onChange={(e) =>
-                      setFormState({
-                        ...formState,
-                        finalExamGrade: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-
-                <div className="fg-form-field fg-form-full">
-                  <label className="fg-filter-label">
-                    Nilai Akhir (opsional, kosongkan untuk dihitung otomatis)
+                <div className="fg-form-field fg-form-full fg-form-divider">
+                  <label htmlFor="fg-f-final" className="fg-filter-label">
+                    Nilai akhir <span className="fg-hint">(opsional)</span>
                   </label>
                   <input
+                    id="fg-f-final"
                     type="number"
+                    inputMode="decimal"
                     step="0.01"
                     min="0"
                     max="100"
                     className="fg-input"
-                    placeholder="Kosongkan untuk hitung otomatis dari bobot"
+                    placeholder="Dihitung otomatis dari bobot"
                     value={formState.finalGrade}
-                    onChange={(e) =>
-                      setFormState({ ...formState, finalGrade: e.target.value })
-                    }
+                    onChange={(e) => setFormState({ ...formState, finalGrade: e.target.value })}
+                    aria-describedby="fg-f-final-help"
                   />
+                  <span id="fg-f-final-help" className="fg-form-help">
+                    Kosongkan agar nilai akhir dihitung dari bobot. Isi hanya untuk menetapkan nilai secara manual.
+                  </span>
                 </div>
               </div>
 
               <div className="fg-modal-footer">
-                <button
-                  type="button"
-                  className="fg-btn-cancel"
-                  disabled={isSaving}
-                  onClick={() => setFormState(null)}
-                >
+                <button type="button" className="fg-btn-cancel" disabled={isSaving} onClick={() => setFormState(null)}>
                   Batal
                 </button>
-                <button
-                  type="submit"
-                  className="fg-btn-save"
-                  disabled={isSaving}
-                >
-                  {isSaving ? "Menyimpan..." : "Simpan"}
+                <button type="submit" className="fg-btn-save" disabled={isSaving}>
+                  {isSaving ? "Menyimpan..." : "Simpan nilai"}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-      {/* Edit Weights Modal */}
+
+      {/* Weights dialog */}
       {weightState && (
-        <div
-          className="fg-modal-backdrop"
-          onClick={() => !isSavingWeights && setWeightState(null)}
-        >
-          <div className="fg-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="fg-modal-backdrop" onClick={() => !isSavingWeights && setWeightState(null)}>
+          <div
+            className="fg-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="fg-weight-title"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="fg-modal-header">
-              <h3 className="fg-modal-title">Edit Bobot Nilai</h3>
+              <h3 id="fg-weight-title" className="fg-modal-title">
+                Ubah bobot
+              </h3>
               <button
                 type="button"
                 className="fg-modal-close"
+                aria-label="Tutup"
                 onClick={() => !isSavingWeights && setWeightState(null)}
               >
                 ×
               </button>
             </div>
 
-            {weightError && <div className="fg-form-error">{weightError}</div>}
+            {weightError && <div className="fg-form-error" role="alert">{weightError}</div>}
 
             <form onSubmit={handleSaveWeights}>
               <div className="fg-form-grid">
-                <div className="fg-form-field fg-form-full">
-                  <label className="fg-filter-label">Mata Kuliah</label>
-                  <div
-                    style={{
-                      fontSize: 13,
-                      color: "#333",
-                      background: "#faf9f6",
-                      padding: "9px 12px",
-                      borderRadius: 8,
-                      border: "0.5px solid rgba(0,0,0,0.08)",
-                      fontWeight: 500,
-                    }}
-                  >
-                    {weightState.courseLabel}
-                  </div>
+                <div className="fg-readout fg-form-full">
+                  <strong>{weightState.courseLabel}</strong>
                 </div>
 
-                <div className="fg-form-field">
-                  <label className="fg-filter-label">Tugas UTS (%)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="1"
-                    required
-                    className="fg-input"
-                    value={weightState.midAssignment}
-                    onChange={(e) =>
-                      setWeightState({
-                        ...weightState,
-                        midAssignment: e.target.value,
-                      })
-                    }
-                  />
-                </div>
+                <p className="fg-form-section">Tengah semester</p>
+                {weightInput("fg-w-ma", "Tugas", "midAssignment")}
+                {weightInput("fg-w-me", "UTS", "midExam")}
 
-                <div className="fg-form-field">
-                  <label className="fg-filter-label">UTS (%)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="1"
-                    required
-                    className="fg-input"
-                    value={weightState.midExam}
-                    onChange={(e) =>
-                      setWeightState({
-                        ...weightState,
-                        midExam: e.target.value,
-                      })
-                    }
-                  />
-                </div>
+                <p className="fg-form-section">Akhir semester</p>
+                {weightInput("fg-w-fa", "Tugas", "finalAssignment")}
+                {weightInput("fg-w-fe", "UAS", "finalExam")}
 
-                <div className="fg-form-field">
-                  <label className="fg-filter-label">Tugas UAS (%)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="1"
-                    required
-                    className="fg-input"
-                    value={weightState.finalAssignment}
-                    onChange={(e) =>
-                      setWeightState({
-                        ...weightState,
-                        finalAssignment: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-
-                <div className="fg-form-field">
-                  <label className="fg-filter-label">UAS (%)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="1"
-                    required
-                    className="fg-input"
-                    value={weightState.finalExam}
-                    onChange={(e) =>
-                      setWeightState({
-                        ...weightState,
-                        finalExam: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-
-                <div className="fg-form-field fg-form-full">
-                  <span style={{ fontSize: 12, color: "#5f5f5f" }}>
-                    Total bobot:{" "}
-                    <strong>
-                      {(Number(weightState.midAssignment) || 0) +
-                        (Number(weightState.midExam) || 0) +
-                        (Number(weightState.finalAssignment) || 0) +
-                        (Number(weightState.finalExam) || 0)}
-                      %
-                    </strong>
-                  </span>
-                </div>
+                <p className={`fg-total fg-form-full ${weightTotal === 100 ? "" : "off"}`} aria-live="polite">
+                  Total bobot <strong>{weightTotal}%</strong>
+                  {weightTotal !== 100 && " (biasanya 100%)"}
+                </p>
               </div>
 
               <div className="fg-modal-footer">
@@ -1114,18 +1053,15 @@ export default function FinalGradesClient({
                 >
                   Batal
                 </button>
-                <button
-                  type="submit"
-                  className="fg-btn-save"
-                  disabled={isSavingWeights}
-                >
-                  {isSavingWeights ? "Menyimpan..." : "Simpan Bobot"}
+                <button type="submit" className="fg-btn-save" disabled={isSavingWeights}>
+                  {isSavingWeights ? "Menyimpan..." : "Simpan bobot"}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
       <FinalGradeImportModal
         key={importModalKey}
         isOpen={showImportModal}
