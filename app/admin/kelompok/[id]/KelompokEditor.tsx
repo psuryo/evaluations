@@ -438,7 +438,7 @@ export default function KelompokEditor({ id }: { id: number }) {
 
   return (
     <>
-      <Link href="/admin/kelompok" className="kp-back">← Semua penilaian kelompok</Link>
+      <Link href="/admin/kelompok" className="kp-back">Semua penilaian kelompok</Link>
       <div className="kp-head">
         <div>
           <h1 className="kp-title">{loaded.penilaian.nama}</h1>
@@ -482,7 +482,7 @@ export default function KelompokEditor({ id }: { id: number }) {
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "20px 0 12px", flexWrap: "wrap", gap: 10 }}>
             <div>
-              <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>Kelompok Mahasiswa</h2>
+              <h2 className="kp-h2" style={{ margin: 0 }}>Kelompok mahasiswa</h2>
               <span className="hint" style={{ margin: "2px 0 0", display: "inline-block" }}>
                 {tim.length} kelompok terdaftar · {assigned.size} mahasiswa
               </span>
@@ -494,7 +494,7 @@ export default function KelompokEditor({ id }: { id: number }) {
               onClick={openCopyModal}
               title="Salin semua kelompok beserta anggotanya dari penilaian lain"
             >
-              📋 Salin dari Penilaian Lain
+              Salin dari penilaian lain
             </button>
           </div>
 
@@ -536,7 +536,7 @@ export default function KelompokEditor({ id }: { id: number }) {
                 <button className="kp-btn sm danger" onClick={async () => { if (await confirmDialog({ title: "Hapus kelompok?", message: `Hapus ${t.nama || "kelompok ini"}?`, confirmText: "Hapus", danger: true })) { setTim((p) => p.filter((x) => x.key !== t.key)); setDirty(true) } }}>Hapus</button>
               </div>
               <div className="kp-members">
-                {t.anggota.length === 0 && <span className="hint" style={{ fontSize: 12, color: "#6b6b6b" }}>Belum ada anggota</span>}
+                {t.anggota.length === 0 && <span className="hint" style={{ margin: 0 }}>Belum ada anggota</span>}
                 {t.anggota.map((nrp) => (
                   <span key={nrp} className="kp-member">
                     {studentMap.get(nrp)?.nama ?? nrp} <small>{nrp}</small>
@@ -624,7 +624,7 @@ export default function KelompokEditor({ id }: { id: number }) {
           {renderKritSection("Kriteria penilaian kelompok", "Satu nilai untuk seluruh kelompok; semua anggota mendapat nilai yang sama.", kGroup, "KELOMPOK")}
           {renderKritSection("Kriteria penilaian individu", "Nilai diberikan terpisah untuk setiap mahasiswa.", kInd, "INDIVIDU")}
           <div className={`kp-sum ${Math.abs(totalBobot - 100) < 0.001 ? "ok" : "warn"}`}>
-            Total bobot: <b>{totalBobot}%</b> {Math.abs(totalBobot - 100) < 0.001 ? "✓" : "— disarankan 100%. Nilai total tetap dinormalisasi terhadap total bobot."}
+            Total bobot: <b>{totalBobot}%</b> {Math.abs(totalBobot - 100) < 0.001 ? "✓" : "Sebaiknya 100%. Nilai total tetap dihitung relatif terhadap total bobot ini."}
           </div>
         </>
       )}
@@ -675,7 +675,7 @@ export default function KelompokEditor({ id }: { id: number }) {
                         </div>
                         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                           <span className={`kp-pill ${complete ? "green" : "amber"}`}>{filled}/{slots} terisi</span>
-                          <span style={{ color: "#666666" }}>{open ? "▲" : "▼"}</span>
+                          <svg className={`kp-chev${open ? " open" : ""}`} width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
                         </div>
                       </div>
 
@@ -757,9 +757,9 @@ export default function KelompokEditor({ id }: { id: number }) {
                       <td>{r.tim}</td>
                       {loaded.kriteria.map((k) => {
                         const v = k.tipe === "KELOMPOK" ? r.nt.get(`${k.id}:${r.timId}`) : r.ni.get(`${k.id}:${r.nrp}`)
-                        return <td key={k.id} className="num">{v ?? <span style={{ color: "#6b6b6b" }}>—</span>}</td>
+                        return <td key={k.id} className="num">{v ?? <span style={{ color: "var(--ink-soft)" }}>—</span>}</td>
                       })}
-                      <td className="num kp-total">{r.total.toFixed(2)}{!r.complete && <span title="Ada nilai yang belum diisi" style={{ color: "#c97d10" }}> *</span>}</td>
+                      <td className="num kp-total">{r.total.toFixed(2)}{!r.complete && <span title="Ada nilai yang belum diisi" style={{ color: "var(--red)" }}> *</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -849,11 +849,11 @@ export default function KelompokEditor({ id }: { id: number }) {
                         {copyPreview.tim.map((t, idx) => (
                           <div key={t.id || idx} className="kp-copy-team-item">
                             <div className="kp-copy-team-name">
-                              {t.nama} <span style={{ fontWeight: 400, color: "#636363" }}>({t.anggota.length} anggota)</span>
+                              {t.nama} <span style={{ fontWeight: 400, color: "var(--ink-soft)" }}>({t.anggota.length} anggota)</span>
                             </div>
                             <div className="kp-copy-team-members">
                               {t.anggota.length === 0 ? (
-                                <span style={{ color: "#6b6b6b", fontStyle: "italic" }}>Tidak ada anggota</span>
+                                <span style={{ color: "var(--ink-soft)" }}>Tidak ada anggota</span>
                               ) : (
                                 t.anggota.map((a) => `${a.nama} (${a.nrp})`).join(", ")
                               )}

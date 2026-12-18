@@ -91,19 +91,24 @@ export default function KelompokList() {
     else setError("Gagal menghapus penilaian")
   }
 
+  const totalTim = items.reduce((s, i) => s + i.jumlahTim, 0)
+  const totalMahasiswa = items.reduce((s, i) => s + i.jumlahMahasiswa, 0)
+
   return (
     <>
       <div className="kp-head">
         <div>
-          <h1 className="kp-title">Penilaian Kelompok</h1>
+          <h1 className="kp-title">Penilaian kelompok</h1>
           <p className="kp-sub">
-            Buat kelompok mahasiswa, tentukan kriteria kelompok &amp; individu, lalu lihat nilai total per
-            mahasiswa.
+            Bentuk kelompok mahasiswa, tentukan kriteria kelompok dan individu, lalu lihat nilai total
+            tiap mahasiswa.
           </p>
         </div>
         <button
           id="btn-new-kelompok"
-          className="kp-btn"
+          type="button"
+          className={`kp-btn${showForm ? " ghost" : ""}`}
+          aria-expanded={showForm}
           onClick={() => {
             if (!showForm) {
               setNama("")
@@ -114,11 +119,11 @@ export default function KelompokList() {
             setShowForm((v) => !v)
           }}
         >
-          {showForm ? "Batal" : "+ Penilaian Baru"}
+          {showForm ? "Batal" : "Buat penilaian"}
         </button>
       </div>
 
-      {error && <div className="kp-alert err">{error}</div>}
+      {error && <div className="kp-alert err" role="alert">{error}</div>}
 
       {showForm && (
         <form className="kp-card" onSubmit={create}>
@@ -145,60 +150,93 @@ export default function KelompokList() {
               className="kp-select"
               value={copyFromId}
               onChange={(e) => setCopyFromId(e.target.value)}
+              aria-describedby="kp-copy-hint"
             >
-              <option value="">-- Tidak menyalin (buat kelompok kosong) --</option>
+              <option value="">Tidak menyalin, mulai dengan kelompok kosong</option>
               {items
                 .filter((i) => i.jumlahTim > 0)
                 .map((i) => (
                   <option key={i.id} value={i.id}>
-                    {i.nama} {i.tahun ? `(${i.tahun})` : ""} — {i.jumlahTim} kelompok, {i.jumlahMahasiswa} mahasiswa
+                    {i.nama} {i.tahun ? `(${i.tahun})` : ""}, {i.jumlahTim} kelompok, {i.jumlahMahasiswa} mahasiswa
                   </option>
                 ))}
             </select>
-            <p className="hint" style={{ marginTop: 4, marginBottom: 0 }}>
-              Jika dipilih, semua kelompok beserta anggotanya dari penilaian tersebut akan otomatis disalin ke penilaian baru ini.
+            <p id="kp-copy-hint" className="hint" style={{ marginTop: 6, marginBottom: 0 }}>
+              Semua kelompok dan anggotanya dari penilaian yang dipilih ikut disalin ke penilaian baru ini.
             </p>
           </div>
           <button id="btn-create-kelompok" className="kp-btn" disabled={saving || !nama.trim()}>
-            {saving ? "Membuat…" : "Buat & atur kelompok →"}
+            {saving ? "Membuat…" : "Buat dan atur kelompok"}
           </button>
         </form>
       )}
 
+      {!loading && items.length > 0 && (
+        <div className="kp-summary">
+          <span className="kp-summary-item">
+            <span className="kp-summary-val">{items.length}</span>
+            penilaian
+          </span>
+          <span className="kp-summary-item">
+            <span className="kp-summary-val">{totalTim}</span>
+            kelompok
+          </span>
+          <span className="kp-summary-item">
+            <span className="kp-summary-val">{totalMahasiswa}</span>
+            mahasiswa dinilai
+          </span>
+        </div>
+      )}
+
       {loading ? (
-        <div className="kp-empty">Memuat…</div>
+        <p className="kp-empty" aria-live="polite">Memuat penilaian kelompok…</p>
       ) : items.length === 0 ? (
-        <div className="kp-empty">Belum ada penilaian kelompok.</div>
+        <p className="kp-empty">
+          Belum ada penilaian kelompok. Pilih Buat penilaian untuk membentuk kelompok dan menentukan kriterianya.
+        </p>
       ) : (
-        items.map((i) => (
-          <div key={i.id} className="kp-list-item">
-            <div>
-              <div className="kp-list-name">{i.nama}</div>
-              <div className="kp-list-meta">
-                {i.tahun || "—"}
-                {i.keterangan ? ` · ${i.keterangan}` : ""}
+        <div className="kp-list">
+          {items.map((i) => (
+            <section key={i.id} className="kp-list-item" aria-labelledby={`kp-item-${i.id}`}>
+              <div className="kp-list-main">
+                <h2 id={`kp-item-${i.id}`} style={{ margin: 0, font: "inherit" }}>
+                  <Link href={`/admin/kelompok/${i.id}`} className="kp-list-name">
+                    {i.nama}
+                  </Link>
+                </h2>
+                <div className="kp-list-meta">
+                  {i.tahun && <span>{i.tahun}</span>}
+                  <span>{i.jumlahTim} kelompok</span>
+                  <span>{i.jumlahMahasiswa} mahasiswa</span>
+                  {i.jumlahKriteria > 0 ? (
+                    <span>{i.jumlahKriteria} kriteria</span>
+                  ) : (
+                    <span className="kp-pill amber">Belum ada kriteria</span>
+                  )}
+                </div>
+                {i.keterangan && <p className="kp-list-note">{i.keterangan}</p>}
               </div>
-              <div className="kp-chips">
-                <span className="kp-pill blue">{i.jumlahTim} kelompok</span>
-                <span className="kp-pill green">{i.jumlahMahasiswa} mahasiswa</span>
-                <span className="kp-pill amber">{i.jumlahKriteria} kriteria</span>
-              </div>
-            </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-              <Link href={`/admin/kelompok/${i.id}`} className="kp-btn sm">Buka →</Link>
-              {i.jumlahTim > 0 && (
-                <button
-                  className="kp-btn sm ghost"
-                  onClick={() => duplicate(i)}
-                  title="Buat penilaian baru dengan menyalin kelompok dari penilaian ini"
-                >
-                  Salin Kelompok
+              <div className="kp-list-actions">
+                {i.jumlahTim > 0 && (
+                  <button
+                    type="button"
+                    className="kp-link"
+                    onClick={() => duplicate(i)}
+                    title="Buat penilaian baru dengan kelompok yang sama"
+                  >
+                    Salin kelompok
+                  </button>
+                )}
+                <button type="button" className="kp-link danger" onClick={() => remove(i)}>
+                  Hapus
                 </button>
-              )}
-              <button className="kp-btn sm danger" onClick={() => remove(i)}>Hapus</button>
-            </div>
-          </div>
-        ))
+                <Link href={`/admin/kelompok/${i.id}`} className="kp-btn sm ghost">
+                  Buka
+                </Link>
+              </div>
+            </section>
+          ))}
+        </div>
       )}
     </>
   )

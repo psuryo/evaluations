@@ -1,6 +1,14 @@
 import Link from "next/link"
-import LogoutButton from "@/app/dashboard/LogoutButton"
+import AppHeader from "@/app/src/components/AppHeader"
 import "./kelompok.css"
+
+const adminLinks = [
+  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/evaluations", label: "Evaluations" },
+  { href: "/admin/kuliah", label: "Kelola Kuliah" },
+  { href: "/admin/final-grades", label: "Nilai Akhir" },
+  { href: "/admin/kelompok", label: "Penilaian Kelompok" },
+]
 
 export default function KelompokShell({
   email,
@@ -11,21 +19,21 @@ export default function KelompokShell({
 }) {
   return (
     <div className="kp-root">
-      <header className="kp-topbar">
-        <Link href="/dashboard" className="kp-wordmark">evaluations</Link>
-        <nav className="kp-nav">
-          <Link href="/admin">Dashboard</Link>
-          <Link href="/admin/evaluations">Evaluations</Link>
-          <Link href="/admin/kuliah">Kelola Kuliah</Link>
-          <Link href="/admin/final-grades">Nilai Akhir</Link>
-          <Link href="/admin/kelompok" className="active">Penilaian Kelompok</Link>
-        </nav>
-        <div className="kp-user">
-          <span className="kp-email">{email}</span>
-          <div className="kp-avatar">{email.charAt(0).toUpperCase()}</div>
-          <LogoutButton className="kp-logout" />
+      <AppHeader email={email} isAdmin />
+      <nav className="kp-nav" aria-label="Menu admin">
+        <div className="kp-nav-in">
+          {adminLinks.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="kp-nav-tab"
+              aria-current={l.href === "/admin/kelompok" ? "page" : undefined}
+            >
+              {l.label}
+            </Link>
+          ))}
         </div>
-      </header>
+      </nav>
       <main className="kp-body">{children}</main>
     </div>
   )
