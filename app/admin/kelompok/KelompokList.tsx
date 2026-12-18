@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { confirmDialog } from "@/app/src/components/ConfirmDialog"
 
 interface Item {
   id: number
@@ -78,7 +79,13 @@ export default function KelompokList() {
   }
 
   async function remove(item: Item) {
-    if (!confirm(`Hapus penilaian "${item.nama}" beserta semua kelompok dan nilainya?`)) return
+    const confirmed = await confirmDialog({
+      title: "Hapus penilaian?",
+      message: `Hapus penilaian "${item.nama}" beserta semua kelompok dan nilainya?`,
+      confirmText: "Hapus",
+      danger: true,
+    })
+    if (!confirmed) return
     const res = await fetch(`/api/admin/kelompok/${item.id}`, { method: "DELETE" })
     if (res.ok) load()
     else setError("Gagal menghapus penilaian")

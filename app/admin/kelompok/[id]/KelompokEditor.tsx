@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { confirmDialog } from "@/app/src/components/ConfirmDialog"
 import { computeTotal } from "@/app/src/lib/kelompokScoring"
 
 type Tipe = "KELOMPOK" | "INDIVIDU"
@@ -250,10 +251,19 @@ export default function KelompokEditor({ id }: { id: number }) {
 
   async function copyAndSaveDirectly() {
     if (!copySelectedId || !copyPreview) return
-    const confirmed = confirm(
+    const confirmed = await confirmDialog(
       copyMode === "replace"
-        ? `Apakah Anda yakin ingin menyalin ${copyPreview.tim.length} kelompok dan MENGGANTIKAN seluruh kelompok yang ada di database saat ini?`
-        : `Tambahkan ${copyPreview.tim.length} kelompok dari "${copyPreview.penilaian.nama}" dan langsung simpan ke database?`
+        ? {
+            title: "Ganti semua kelompok?",
+            message: `Apakah Anda yakin ingin menyalin ${copyPreview.tim.length} kelompok dan MENGGANTIKAN seluruh kelompok yang ada di database saat ini?`,
+            confirmText: "Salin & ganti",
+            danger: true,
+          }
+        : {
+            title: "Salin kelompok?",
+            message: `Tambahkan ${copyPreview.tim.length} kelompok dari "${copyPreview.penilaian.nama}" dan langsung simpan ke database?`,
+            confirmText: "Salin & simpan",
+          }
     )
     if (!confirmed) return
 
@@ -523,7 +533,7 @@ export default function KelompokEditor({ id }: { id: number }) {
               <div className="kp-team-head">
                 <input className="kp-input" style={{ fontWeight: 600 }} value={t.nama} placeholder={`Kelompok ${idx + 1}`} onChange={(e) => mutateTim(t.key, (x) => ({ ...x, nama: e.target.value }))} />
                 <span className="kp-pill blue">{t.anggota.length} anggota</span>
-                <button className="kp-btn sm danger" onClick={() => { if (confirm(`Hapus ${t.nama || "kelompok ini"}?`)) { setTim((p) => p.filter((x) => x.key !== t.key)); setDirty(true) } }}>Hapus</button>
+                <button className="kp-btn sm danger" onClick={async () => { if (await confirmDialog({ title: "Hapus kelompok?", message: `Hapus ${t.nama || "kelompok ini"}?`, confirmText: "Hapus", danger: true })) { setTim((p) => p.filter((x) => x.key !== t.key)); setDirty(true) } }}>Hapus</button>
               </div>
               <div className="kp-members">
                 {t.anggota.length === 0 && <span className="hint" style={{ fontSize: 12, color: "#6b6b6b" }}>Belum ada anggota</span>}

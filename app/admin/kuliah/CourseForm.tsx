@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { confirmDialog } from "@/app/src/components/ConfirmDialog"
 import MarkdownViewer from "@/app/src/components/MarkdownViewer"
 
 interface CriteriaItem {
@@ -1261,8 +1262,8 @@ export default function CourseForm({ initialData, isEditing = false }: CourseFor
                     <button
                       type="button"
                       style={{ background: "none", border: "none", color: "#c0392b", cursor: "pointer", fontSize: "12px" }}
-                      onClick={() => {
-                        if (confirm("Kosongkan kunci jawaban untuk mata kuliah ini?")) {
+                      onClick={async () => {
+                        if (await confirmDialog({ title: "Kosongkan kunci jawaban?", message: "Kosongkan kunci jawaban untuk mata kuliah ini?", confirmText: "Kosongkan", danger: true })) {
                           setKunciJawaban("")
                         }
                       }}

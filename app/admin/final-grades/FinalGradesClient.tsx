@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
+import { confirmDialog } from "@/app/src/components/ConfirmDialog"
 import FinalGradeImportModal from "./FinalGradeImportModal"
 import {
   FinalGradeTemplateRow,
@@ -362,9 +363,12 @@ export default function FinalGradesClient({
   }
 
   const handleDelete = async (row: FinalGradeRow, matkul: string) => {
-    const confirmed = window.confirm(
-      `Hapus data nilai akhir untuk ${row.nama} (${row.nrp}) pada mata kuliah ${matkul}?`
-    )
+    const confirmed = await confirmDialog({
+      title: "Hapus nilai akhir?",
+      message: `Hapus data nilai akhir untuk ${row.nama} (${row.nrp}) pada mata kuliah ${matkul}?`,
+      confirmText: "Hapus",
+      danger: true,
+    })
     if (!confirmed) return
 
     setDeletingId(row.id)
@@ -386,10 +390,21 @@ export default function FinalGradesClient({
   }
 
   const handleTogglePublish = async (course: CourseFinalGradesGroup) => {
-    const actionText = course.isPublished
-      ? `tarik publikasi nilai "${course.matkul}"?\n\nMahasiswa tidak akan dapat melihat final grade mata kuliah ini sampai dipublikasikan kembali.`
-      : `publikasikan nilai "${course.matkul}"?\n\nMahasiswa yang terdaftar akan dapat langsung melihat final grade mereka.`
-    if (!window.confirm(`Apakah Anda yakin ingin ${actionText}`)) return
+    const confirmed = await confirmDialog(
+      course.isPublished
+        ? {
+            title: "Tarik publikasi nilai?",
+            message: `Nilai "${course.matkul}" akan disembunyikan.\n\nMahasiswa tidak akan dapat melihat final grade mata kuliah ini sampai dipublikasikan kembali.`,
+            confirmText: "Tarik publikasi",
+            danger: true,
+          }
+        : {
+            title: "Publikasikan nilai?",
+            message: `Nilai "${course.matkul}" akan dipublikasikan.\n\nMahasiswa yang terdaftar akan dapat langsung melihat final grade mereka.`,
+            confirmText: "Publikasikan",
+          }
+    )
+    if (!confirmed) return
 
     setTogglingPublishId(course.idkuliah)
     try {

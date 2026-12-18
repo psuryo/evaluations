@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { confirmDialog } from "@/app/src/components/ConfirmDialog"
 import AnswerKeyModal from "@/app/src/components/AnswerKeyModal"
 
 interface Criteria {
@@ -73,11 +74,20 @@ export default function CourseList({ initialCourses }: CourseListProps) {
 
   // Handle toggle publish/draft
   const handleTogglePublish = async (idkuliah: number, currentPublished: boolean, matkulName: string) => {
-    const actionText = currentPublished
-      ? `tarik publikasi nilai "${matkulName}"?\n\nMahasiswa tidak akan dapat melihat nilai mereka lagi sampai Anda mempublikasikannya kembali.`
-      : `publikasikan nilai "${matkulName}"?\n\nMahasiswa yang terdaftar akan dapat langsung melihat rincian nilai dan nilai akhir mereka.`
-
-    const confirmed = window.confirm(`Apakah Anda yakin ingin ${actionText}`)
+    const confirmed = await confirmDialog(
+      currentPublished
+        ? {
+            title: "Tarik publikasi nilai?",
+            message: `Nilai "${matkulName}" akan disembunyikan.\n\nMahasiswa tidak akan dapat melihat nilai mereka lagi sampai Anda mempublikasikannya kembali.`,
+            confirmText: "Tarik publikasi",
+            danger: true,
+          }
+        : {
+            title: "Publikasikan nilai?",
+            message: `Nilai "${matkulName}" akan dipublikasikan.\n\nMahasiswa yang terdaftar akan dapat langsung melihat rincian nilai dan nilai akhir mereka.`,
+            confirmText: "Publikasikan",
+          }
+    )
     if (!confirmed) return
 
     setTogglingPublishId(idkuliah)
@@ -113,9 +123,12 @@ export default function CourseList({ initialCourses }: CourseListProps) {
 
   // Handle delete course
   const handleDelete = async (idkuliah: number, matkulName: string) => {
-    const confirmed = window.confirm(
-      `Apakah Anda yakin ingin menghapus mata kuliah "${matkulName}"?\n\nSemua kriteria, data nilai, kelompok, dan evaluasi terkait akan ikut terhapus.`
-    )
+    const confirmed = await confirmDialog({
+      title: "Hapus mata kuliah?",
+      message: `Mata kuliah "${matkulName}" akan dihapus.\n\nSemua kriteria, data nilai, kelompok, dan evaluasi terkait akan ikut terhapus.`,
+      confirmText: "Hapus",
+      danger: true,
+    })
     if (!confirmed) return
 
     setDeletingId(idkuliah)

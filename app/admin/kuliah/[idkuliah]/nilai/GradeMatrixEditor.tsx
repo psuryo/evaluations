@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useRef } from "react"
 import AnswerKeyModal from "@/app/src/components/AnswerKeyModal"
+import { confirmDialog } from "@/app/src/components/ConfirmDialog"
 import CourseGradeAnalysis from "./CourseGradeAnalysis"
 import ExcelGradeImportModal from "./ExcelGradeImportModal"
 import { downloadGradeTemplateBrowser, exportGradesToExcelBrowser } from "@/app/src/lib/excelGradeUtils"
@@ -339,10 +340,21 @@ export default function GradeMatrixEditor({
 
   // Toggle publish status for this course
   const handleTogglePublish = async () => {
-    const actionText = published
-      ? `tarik publikasi nilai "${matkul}"?\n\nMahasiswa tidak akan dapat melihat nilai mereka sampai dipublikasikan kembali.`
-      : `publikasikan nilai "${matkul}"?\n\nMahasiswa yang terdaftar akan dapat langsung melihat rincian nilai dan nilai akhir mereka.`
-    if (!window.confirm(`Apakah Anda yakin ingin ${actionText}`)) return
+    const confirmed = await confirmDialog(
+      published
+        ? {
+            title: "Tarik publikasi nilai?",
+            message: `Nilai "${matkul}" akan disembunyikan.\n\nMahasiswa tidak akan dapat melihat nilai mereka sampai dipublikasikan kembali.`,
+            confirmText: "Tarik publikasi",
+            danger: true,
+          }
+        : {
+            title: "Publikasikan nilai?",
+            message: `Nilai "${matkul}" akan dipublikasikan.\n\nMahasiswa yang terdaftar akan dapat langsung melihat rincian nilai dan nilai akhir mereka.`,
+            confirmText: "Publikasikan",
+          }
+    )
+    if (!confirmed) return
 
     setTogglingPublish(true)
     setToastMsg(null)
