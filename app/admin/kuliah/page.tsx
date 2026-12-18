@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth"
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import { prisma } from "@/app/src/lib/prisma"
-import LogoutButton from "../../dashboard/LogoutButton"
+import AppHeader from "@/app/src/components/AppHeader"
 import CourseList from "./CourseList"
 import { isAdminEmail } from "@/app/src/lib/admin"
 
@@ -117,194 +117,111 @@ export default async function KuliahAdminPage() {
   if (!session?.user?.email) redirect("/login")
   if (!isAdminEmail(session.user.email)) redirect("/dashboard")
 
-  const userInitial = session.user.email.charAt(0).toUpperCase()
   const data = await getKuliahManagementData()
+
+  const adminLinks = [
+    { href: "/admin", label: "Dashboard" },
+    { href: "/admin/evaluations", label: "Evaluations" },
+    { href: "/admin/kuliah", label: "Kelola Kuliah" },
+    { href: "/admin/final-grades", label: "Nilai Akhir" },
+    { href: "/admin/kelompok", label: "Penilaian Kelompok" },
+  ]
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap');
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        @import url('https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600&family=Sora:wght@300;400;500;600&display=swap');
 
-        .km-root { min-height: 100dvh; background: #f5f4f0; font-family: 'Sora', system-ui, sans-serif; color: #111; }
+        .km-root {
+          --wine: #7A2340;
+          --wine-deep: #611B33;
+          --wine-tint: #F7EEF1;
+          --ink: #2B2522;
+          --ink-soft: #645A55;
+          --line: #E2DEDC;
+          --line-strong: #CFC8C3;
+          --ground: #F2F1F0;
+          --paper: #FFFFFF;
+          --blue: #0A6FB0;
+          --green: #1F6B45;
+          --red: #B42318;
 
-        .km-topbar {
-          background: #fff;
-          border-bottom: 0.5px solid rgba(0,0,0,0.08);
-          padding: 0 40px;
-          height: 56px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          position: sticky;
-          top: 0;
-          z-index: 10;
-        }
-        .km-wordmark { font-family: 'Sora', system-ui, sans-serif; font-size: 19px; color: #111; letter-spacing: -0.3px; text-decoration: none; font-weight: 600; }
-        
-        .km-nav { display: flex; align-items: center; gap: 20px; }
-        .km-nav-link { font-size: 13px; color: #666; text-decoration: none; transition: color 0.15s; }
-        .km-nav-link:hover { color: #111; }
-        .km-nav-link.active { color: #111; font-weight: 600; border-bottom: 2px solid #111; padding: 17px 0 15px; }
-
-        .km-user { display: flex; align-items: center; gap: 10px; }
-        .km-avatar { width: 30px; height: 30px; border-radius: 50%; background: #141414; color: #efefef; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .km-email { font-size: 13px; color: #666666; }
-
-        .km-body { max-width: 1060px; margin: 0 auto; padding: 40px 40px 80px; }
-
-        .km-header {
-          display: flex;
-          align-items: flex-start;
-          justify-content: space-between;
-          gap: 20px;
-          margin-bottom: 32px;
-          flex-wrap: wrap;
-        }
-        .km-title { font-size: 28px; font-weight: 600; color: #111; margin-bottom: 4px; line-height: 1.2; }
-        .km-subtitle { font-size: 14px; color: #636363; font-weight: 300; }
-
-        .km-btn-new {
-          font-family: inherit;
-          font-size: 13px;
-          font-weight: 600;
-          color: #fff;
-          background: #111;
-          border-radius: 8px;
-          padding: 10px 18px;
-          text-decoration: none;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          transition: opacity 0.15s, transform 0.1s;
-          box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-        }
-        .km-btn-new:hover { opacity: 0.88; }
-        .km-btn-new:active { transform: scale(0.99); }
-
-        .km-stat-grid {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 12px;
-          margin-bottom: 32px;
-        }
-        .km-stat-card {
-          background: #fff;
-          border: 0.5px solid rgba(0,0,0,0.07);
-          border-radius: 12px;
-          padding: 20px 22px;
-        }
-        .km-stat-label {
-          font-size: 11px;
-          font-weight: 500;
-          letter-spacing: 0.07em;
-          text-transform: uppercase;
-          color: #666666;
-          margin-bottom: 8px;
-        }
-        .km-stat-val {
-          font-size: 36px;
-          font-weight: 600;
-          color: #111;
-          line-height: 1;
-          margin-bottom: 4px;
-        }
-        .km-stat-sub { font-size: 12px; color: #6b6b6b; font-weight: 300; }
-
-        .km-logout {
+          min-height: 100dvh;
+          background: var(--ground);
+          color: var(--ink);
           font-family: 'Sora', system-ui, sans-serif;
-          font-size: 13px;
-          color: #666666;
-          background: none;
-          border: 0.5px solid rgba(0,0,0,0.12);
-          border-radius: 6px;
-          padding: 5px 12px;
-          cursor: pointer;
         }
-        .km-logout:hover { color: #111; border-color: rgba(0,0,0,0.3); }
+        .km-root *, .km-root *::before, .km-root *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        .km-root :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+
+        /* Admin section tabs, under the shared wine header */
+        .km-tabs { background: var(--paper); border-bottom: 1px solid var(--line); }
+        .km-tabs-in {
+          display: flex;
+          gap: 28px;
+          padding: 0 40px;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+        .km-tab {
+          flex-shrink: 0;
+          font-size: 14px;
+          color: var(--ink-soft);
+          text-decoration: none;
+          padding: 15px 0 13px;
+          border-bottom: 2px solid transparent;
+        }
+        .km-tab:hover { color: var(--ink); }
+        .km-tab[aria-current="page"] { color: var(--wine); font-weight: 600; border-bottom-color: var(--wine); }
+        .km-tab:focus-visible { outline-offset: -3px; }
+
+        .km-body { max-width: 1120px; padding: 40px 40px 96px; }
+        .km-title {
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: clamp(32px, 4vw, 40px);
+          line-height: 1.1;
+          letter-spacing: -0.01em;
+        }
+        .km-lede {
+          font-size: 15px;
+          line-height: 1.6;
+          color: var(--ink-soft);
+          margin: 10px 0 28px;
+          max-width: 44em;
+        }
 
         @media (max-width: 768px) {
-          .km-body { padding: 24px 20px 60px; }
-          .km-topbar { padding: 0 20px; }
-          .km-email { display: none; }
-          .km-stat-grid { grid-template-columns: repeat(2, 1fr); }
-          .km-header { flex-direction: column; align-items: stretch; }
-          .km-btn-new { width: 100%; justify-content: center; }
+          .km-tabs-in { padding: 0 16px; gap: 22px; }
+          .km-body { padding: 28px 16px 64px; }
         }
       `}</style>
 
       <div className="km-root">
-        <header className="km-topbar">
-          <Link href="/dashboard" className="km-wordmark">evaluations</Link>
-          <nav className="km-nav">
-            <Link href="/admin" className="km-nav-link">
-              Dashboard
-            </Link>
-            <Link href="/admin/evaluations" className="km-nav-link">
-              Evaluations
-            </Link>
-            <Link href="/admin/kuliah" className="km-nav-link active">
-              Kelola Kuliah
-            </Link>
-            <Link href="/admin/final-grades" className="km-nav-link">
-              Nilai Akhir
-            </Link>
-          </nav>
-          <div className="km-user">
-            <span className="km-email">{session.user.email}</span>
-            <div className="km-avatar">{userInitial}</div>
-            <LogoutButton className="km-logout" />
+        <AppHeader email={session.user.email} isAdmin />
+        <nav className="km-tabs" aria-label="Menu admin">
+          <div className="km-tabs-in">
+            {adminLinks.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="km-tab"
+                aria-current={l.href === "/admin/kuliah" ? "page" : undefined}
+              >
+                {l.label}
+              </Link>
+            ))}
           </div>
-        </header>
+        </nav>
 
         <main className="km-body">
-          <div className="km-header">
-            <div>
-              <h1 className="km-title">Modul Dosen: Kelola Mata Kuliah</h1>
-              <p className="km-subtitle">
-                Buat dan kelola mata kuliah secara terpisah dari input nilai dan nilai akhir.
-              </p>
-            </div>
-            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-              <Link
-                href="/admin/nilai/new"
-                className="km-btn-new"
-                style={{ background: "#fff", color: "#111", border: "0.5px solid rgba(0,0,0,0.18)" }}
-              >
-                <span>+</span> Buat Nilai
-              </Link>
-              <Link href="/admin/kuliah/new" className="km-btn-new">
-                <span>+</span> Buat Kuliah Baru
-              </Link>
-            </div>
-          </div>
+          <h1 className="km-title">Kelola mata kuliah</h1>
+          <p className="km-lede">
+            Atur kriteria dan bobot penilaian, isi nilai mahasiswa, lalu publikasikan. Mahasiswa baru
+            bisa melihat nilainya setelah mata kuliah dipublikasikan.
+          </p>
 
-          {/* Metric Stat Cards */}
-          <div className="km-stat-grid">
-            <div className="km-stat-card">
-              <p className="km-stat-label">Total Kuliah</p>
-              <p className="km-stat-val">{data.totalCourses}</p>
-              <p className="km-stat-sub">mata kuliah terdaftar</p>
-            </div>
-            <div className="km-stat-card">
-              <p className="km-stat-label">Dipublikasikan</p>
-              <p className="km-stat-val" style={{ color: "#1f6b45" }}>{data.publishedCoursesCount}</p>
-              <p className="km-stat-sub">{data.totalCourses - data.publishedCoursesCount} masih draft/disembunyikan</p>
-            </div>
-            <div className="km-stat-card">
-              <p className="km-stat-label">Bobot Valid (100%)</p>
-              <p className="km-stat-val" style={{ color: "#2563eb" }}>{data.valid100CoursesCount}</p>
-              <p className="km-stat-sub">kuliah memenuhi syarat</p>
-            </div>
-            <div className="km-stat-card">
-              <p className="km-stat-label">Total Mahasiswa</p>
-              <p className="km-stat-val">{data.totalStudentsCount}</p>
-              <p className="km-stat-sub">mahasiswa di database</p>
-            </div>
-          </div>
-
-          {/* Interactive Course Catalog */}
-          <CourseList initialCourses={data.courses} />
+          <CourseList initialCourses={data.courses} totalStudents={data.totalStudentsCount} />
         </main>
       </div>
     </>

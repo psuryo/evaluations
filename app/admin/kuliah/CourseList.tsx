@@ -27,9 +27,10 @@ interface CourseItem {
 
 interface CourseListProps {
   initialCourses: CourseItem[]
+  totalStudents: number
 }
 
-export default function CourseList({ initialCourses }: CourseListProps) {
+export default function CourseList({ initialCourses, totalStudents }: CourseListProps) {
   const [courses, setCourses] = useState<CourseItem[]>(initialCourses)
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedYear, setSelectedYear] = useState<string>("all")
@@ -66,6 +67,10 @@ export default function CourseList({ initialCourses }: CourseListProps) {
 
     return matchesSearch && matchesYear && matchesPublish
   })
+
+  const publishedCount = courses.filter((c) => c.is_published).length
+  const completeWeightCount = courses.filter((c) => c.totalCriteria > 0 && c.totalBobot === 100).length
+  const isFiltering = searchTerm.trim() !== "" || selectedYear !== "all" || selectedPublishStatus !== "all"
 
   // Toggle criteria breakdown expansion
   const toggleExpand = (idkuliah: number) => {
@@ -157,618 +162,495 @@ export default function CourseList({ initialCourses }: CourseListProps) {
   return (
     <>
       <style>{`
-        .cl-container { display: flex; flex-direction: column; gap: 20px; }
-
-        .cl-controls {
+        .kc-toolbar {
           display: flex;
-          align-items: center;
+          align-items: flex-end;
           justify-content: space-between;
+          gap: 16px 24px;
           flex-wrap: wrap;
-          gap: 16px;
-          background: #fff;
-          border: 0.5px solid rgba(0,0,0,0.08);
-          border-radius: 12px;
-          padding: 16px 20px;
+          margin-bottom: 20px;
         }
-
-        .cl-search-box {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          background: #fafaf8;
-          border: 0.5px solid rgba(0,0,0,0.12);
-          border-radius: 8px;
-          padding: 8px 14px;
-          flex: 1;
-          min-width: 260px;
-        }
-        .cl-search-input {
-          border: none;
-          background: transparent;
-          outline: none;
-          font-family: inherit;
-          font-size: 13px;
-          color: #111;
+        .kc-filters { display: flex; gap: 12px; flex-wrap: wrap; flex: 1 1 520px; }
+        .kc-field { display: flex; flex-direction: column; gap: 6px; flex: 0 1 170px; min-width: 140px; }
+        .kc-field.search { flex: 2 1 260px; }
+        .kc-label { font-size: 13px; font-weight: 500; color: var(--ink); }
+        .kc-select, .kc-input {
+          font: inherit;
+          font-size: 14px;
+          color: var(--ink);
+          background: var(--paper);
+          border: 1px solid var(--line-strong);
+          border-radius: 6px;
+          padding: 9px 12px;
           width: 100%;
+          min-height: 40px;
         }
+        .kc-select:hover, .kc-input:hover { border-color: var(--ink-soft); }
+        .km-root .kc-select:focus-visible, .km-root .kc-input:focus-visible { outline-offset: 0; border-color: var(--blue); }
+        .kc-input::placeholder { color: #8C827D; }
 
-        .cl-filter-tabs {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          flex-wrap: wrap;
-        }
-        .cl-tab-btn {
-          font-family: inherit;
-          font-size: 12px;
-          padding: 6px 12px;
-          border-radius: 20px;
-          border: 0.5px solid rgba(0,0,0,0.1);
-          background: #f4f3ef;
-          color: #555;
-          cursor: pointer;
-          transition: all 0.15s;
-        }
-        .cl-tab-btn:hover { background: #e8e6e0; color: #111; }
-        .cl-tab-btn.active {
-          background: #111;
-          color: #fff;
-          border-color: #111;
-        }
-
-        .cl-cards-list {
-          display: flex;
-          flex-direction: column;
-          gap: 14px;
-        }
-
-        .cl-card {
-          background: #fff;
-          border: 0.5px solid rgba(0,0,0,0.08);
-          border-radius: 12px;
-          overflow: hidden;
-          transition: border-color 0.15s, box-shadow 0.15s;
-        }
-        .cl-card:hover {
-          border-color: rgba(0,0,0,0.15);
-          box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-        }
-
-        .cl-card-main {
-          padding: 20px 24px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 16px;
-          cursor: pointer;
-          user-select: none;
-        }
-
-        .cl-course-info {
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-          flex: 1;
-        }
-        .cl-course-title-row {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          flex-wrap: wrap;
-        }
-        .cl-course-name {
-          font-size: 16px;
-          font-weight: 600;
-          color: #111;
-        }
-        .cl-course-year {
-          font-size: 12px;
-          color: #5f5f5f;
-          background: #f4f3ef;
-          padding: 2px 8px;
-          border-radius: 6px;
-          font-weight: 400;
-        }
-
-        .cl-badges-row {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          flex-wrap: wrap;
-          margin-top: 2px;
-        }
-        .cl-badge {
-          font-size: 11px;
-          font-weight: 500;
-          padding: 3px 8px;
-          border-radius: 6px;
+        .kc-page-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .kc-btn {
           display: inline-flex;
           align-items: center;
-          gap: 4px;
-        }
-        .cl-badge.ok {
-          background: #f0faf5;
-          color: #1f6b45;
-          border: 0.5px solid #a8d8bc;
-        }
-        .cl-badge.published {
-          background: #ecfdf5;
-          color: #065f46;
-          border: 0.5px solid #a7f3d0;
-          font-weight: 600;
-        }
-        .cl-badge.draft {
-          background: #fef3c7;
-          color: #92400e;
-          border: 0.5px solid #fde68a;
-          font-weight: 600;
-        }
-        .cl-badge.warn {
-          background: #fdf8ee;
-          color: #8a6200;
-          border: 0.5px solid #e8d08a;
-        }
-        .cl-badge.info {
-          background: #f4f3ef;
-          color: #555;
-        }
-
-        .cl-card-actions {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          flex-shrink: 0;
-        }
-
-        .cl-action-btn {
-          font-family: inherit;
-          font-size: 12px;
+          justify-content: center;
+          gap: 8px;
+          font: inherit;
+          font-size: 14px;
           font-weight: 500;
-          color: #333;
-          background: #fafaf8;
-          border: 0.5px solid rgba(0,0,0,0.12);
+          min-height: 40px;
+          padding: 8px 16px;
           border-radius: 6px;
-          padding: 6px 12px;
+          border: 1px solid var(--line-strong);
+          background: var(--paper);
+          color: var(--ink);
+          cursor: pointer;
           text-decoration: none;
-          transition: all 0.15s;
-          display: inline-flex;
+          white-space: nowrap;
+        }
+        .kc-btn:hover { border-color: var(--ink-soft); }
+        .kc-btn.primary { background: var(--wine); border-color: var(--wine); color: #fff; }
+        .kc-btn.primary:hover { background: var(--wine-deep); border-color: var(--wine-deep); }
+        .kc-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .kc-btn.sm { min-height: 36px; padding: 6px 14px; font-size: 13px; }
+
+        /* Summary line in place of stat cards */
+        .kc-summary {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          gap: 8px 32px;
+          padding: 14px 0 18px;
+          margin-bottom: 8px;
+          border-top: 1px solid var(--line-strong);
+          font-size: 14px;
+          color: var(--ink-soft);
+        }
+        .kc-summary-item { display: flex; align-items: baseline; gap: 8px; }
+        .kc-summary-val {
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: 22px;
+          line-height: 1;
+          color: var(--ink);
+          font-variant-numeric: lining-nums tabular-nums;
+        }
+        .kc-summary-item.published .kc-summary-val { color: var(--wine); }
+
+        .kc-alert {
+          font-size: 14px;
+          line-height: 1.5;
+          padding: 10px 14px;
+          border-radius: 4px;
+          border-left: 3px solid;
+          margin-bottom: 16px;
+        }
+        .kc-alert.success { background: #EEF6F1; color: var(--green); border-left-color: var(--green); }
+        .kc-alert.error { background: #FEF3F2; color: var(--red); border-left-color: var(--red); }
+
+        /* Course list: one sheet, each course a collapsible row */
+        .kc-list { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+        .kc-course + .kc-course { border-top: 1px solid var(--line); }
+        .kc-course-head { display: flex; align-items: center; gap: 12px; padding-right: 24px; }
+        .kc-course-h { font: inherit; flex: 1; min-width: 0; }
+        .kc-course-row {
+          width: 100%;
+          display: flex;
           align-items: center;
-          gap: 5px;
+          gap: 20px;
+          font: inherit;
+          color: inherit;
+          text-align: left;
+          background: none;
+          border: none;
+          padding: 18px 8px 18px 24px;
           cursor: pointer;
         }
-        .cl-action-btn:hover {
-          background: #111;
-          color: #fff;
-          border-color: #111;
-        }
-        .cl-action-btn.publish {
-          color: #065f46;
-          background: #ecfdf5;
-          border-color: #a7f3d0;
+        .kc-course:hover .kc-course-head { background: #FBFAFA; }
+        .kc-course:first-child .kc-course-head { border-radius: 8px 8px 0 0; }
+        .kc-course:last-child .kc-course-head:has([aria-expanded="false"]) { border-radius: 0 0 8px 8px; }
+        .km-root .kc-course-row:focus-visible { outline-offset: -3px; }
+        .kc-course-main { flex: 1; min-width: 0; }
+        .kc-course-title {
+          display: block;
+          font-family: 'Spectral', Georgia, serif;
           font-weight: 600;
+          font-size: 20px;
+          line-height: 1.25;
         }
-        .cl-action-btn.publish:hover {
-          background: #059669;
-          color: #fff;
-          border-color: #059669;
+        .kc-course-meta {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4px 16px;
+          margin-top: 4px;
+          font-size: 13px;
+          color: var(--ink-soft);
         }
-        .cl-action-btn.unpublish {
-          color: #92400e;
-          background: #fffbeb;
-          border-color: #fde68a;
-        }
-        .cl-action-btn.unpublish:hover {
-          background: #d97706;
-          color: #fff;
-          border-color: #d97706;
-        }
-        .cl-action-btn.delete {
-          color: #b91c1c;
-          border-color: rgba(185, 28, 28, 0.2);
-        }
-        .cl-action-btn.delete:hover {
-          background: #b91c1c;
-          color: #fff;
-          border-color: #b91c1c;
-        }
+        .kc-state { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+        .kc-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+        .kc-state.published { color: var(--green); }
+        .kc-state.draft { color: var(--wine); }
+        .kc-weight-off { color: var(--red); font-weight: 500; }
+        .kc-chev { flex-shrink: 0; color: var(--ink-soft); transition: transform .15s; }
+        .kc-course-row[aria-expanded="true"] .kc-chev { transform: rotate(180deg); }
 
-        /* Criteria Expandable Section */
-        .cl-crit-panel {
-          background: #fafaf8;
-          border-top: 0.5px solid rgba(0,0,0,0.08);
-          padding: 18px 24px;
-        }
-        .cl-crit-header {
+        .kc-panel { padding-bottom: 8px; }
+        .kc-actions {
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          margin-bottom: 12px;
+          gap: 6px 18px;
+          flex-wrap: wrap;
+          padding: 0 24px 16px;
         }
-        .cl-crit-title {
-          font-size: 12px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: #666;
+        .kc-link {
+          font: inherit;
+          font-size: 14px;
+          font-weight: 500;
+          color: var(--wine);
+          background: none;
+          border: none;
+          padding: 4px 0;
+          cursor: pointer;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+          text-decoration-color: rgba(122, 35, 64, .3);
+          white-space: nowrap;
         }
+        .kc-link:hover { text-decoration-color: var(--wine); }
+        .kc-link.danger { color: var(--red); text-decoration-color: rgba(180, 35, 24, .3); }
+        .kc-link.danger:hover { text-decoration-color: var(--red); }
+        .kc-link:disabled { opacity: .5; cursor: not-allowed; }
+        .kc-actions .kc-push { margin-left: auto; }
 
-        .cl-crit-table {
-          width: 100%;
-          border-collapse: collapse;
-          background: #fff;
-          border-radius: 8px;
-          overflow: hidden;
-          border: 0.5px solid rgba(0,0,0,0.06);
-        }
-        .cl-crit-table th {
-          font-size: 11px;
-          font-weight: 600;
-          color: #636363;
+        /* Criteria table */
+        .kc-table-wrap { overflow-x: auto; border-top: 1px solid var(--line); }
+        .kc-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .kc-table th {
           text-align: left;
-          padding: 10px 14px;
-          background: #f4f3ef;
-          border-bottom: 0.5px solid rgba(0,0,0,0.06);
-        }
-        .cl-crit-table td {
-          font-size: 13px;
-          color: #333;
-          padding: 10px 14px;
-          border-bottom: 0.5px solid rgba(0,0,0,0.04);
-        }
-        .cl-crit-table tr:last-child td { border-bottom: none; }
-
-        .cl-bobot-pill {
-          font-family: monospace;
           font-size: 12px;
-          font-weight: 600;
-          padding: 3px 8px;
-          border-radius: 12px;
-          background: #eef8f2;
-          color: #1f6b45;
-          display: inline-block;
+          font-weight: 500;
+          color: var(--ink-soft);
+          padding: 10px 12px 8px;
+          border-bottom: 1px solid var(--line);
+          white-space: nowrap;
         }
-
-        .cl-empty {
-          text-align: center;
-          padding: 60px 24px;
-          background: #fff;
-          border-radius: 12px;
-          border: 0.5px dashed rgba(0,0,0,0.15);
+        .kc-table td {
+          padding: 12px;
+          border-bottom: 1px solid var(--line);
+          vertical-align: top;
+          line-height: 1.5;
         }
-        .cl-empty-title { font-size: 16px; font-weight: 600; color: #333; margin-bottom: 6px; }
-        .cl-empty-sub { font-size: 13px; color: #636363; margin-bottom: 20px; }
+        .kc-table th:first-child, .kc-table td:first-child { padding-left: 24px; }
+        .kc-table th:last-child, .kc-table td:last-child { padding-right: 24px; }
+        .kc-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .kc-table td.idx { color: var(--ink-soft); width: 48px; font-variant-numeric: tabular-nums; }
+        .kc-table td.name { font-weight: 500; min-width: 160px; }
+        .kc-table td.desc { color: var(--ink-soft); min-width: 260px; }
+        .kc-table tfoot td { border-bottom: none; font-weight: 600; }
+        .kc-table tfoot .kc-total {
+          font-family: 'Spectral', Georgia, serif;
+          font-size: 18px;
+          font-variant-numeric: lining-nums tabular-nums;
+        }
+        .kc-table tfoot .kc-total.off { color: var(--red); }
+        .kc-total-note { display: block; font-family: 'Sora', system-ui, sans-serif; font-size: 12px; font-weight: 400; color: var(--red); }
+        .kc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        .kc-panel-empty { padding: 4px 24px 20px; font-size: 14px; color: var(--ink-soft); }
 
-        .cl-status-alert {
-          padding: 12px 16px;
+        .kc-empty {
+          background: var(--paper);
+          border: 1px solid var(--line);
           border-radius: 8px;
-          font-size: 13px;
-          display: flex;
-          align-items: center;
-          gap: 8px;
+          padding: 28px 24px;
+          font-size: 15px;
+          line-height: 1.6;
+          color: var(--ink-soft);
         }
-        .cl-status-alert.success { background: #f0faf5; color: #1f6b45; border: 0.5px solid #a8d8bc; }
-        .cl-status-alert.error { background: #fdf2f2; color: #b91c1c; border: 0.5px solid #f8b4b4; }
+        .kc-empty .kc-page-actions { margin-top: 16px; }
 
-        @media (max-width: 640px) {
-          .cl-card-main { flex-direction: column; align-items: flex-start; }
-          .cl-card-actions { width: 100%; justify-content: flex-end; margin-top: 10px; }
+        @media (prefers-reduced-motion: reduce) { .kc-chev { transition: none; } }
+
+        @media (max-width: 768px) {
+          .kc-field, .kc-field.search { flex: 1 1 100%; }
+          .kc-page-actions { width: 100%; }
+          .kc-page-actions .kc-btn { flex: 1 1 auto; }
+          .kc-summary { gap: 8px 20px; }
+          .kc-course-head { padding-right: 16px; }
+          .kc-course-row { padding: 16px 4px 16px 16px; gap: 12px; }
+          .kc-actions { padding: 0 16px 14px; }
+          .kc-actions .kc-push { margin-left: 0; }
+          .kc-panel-empty { padding: 4px 16px 18px; }
+          .kc-table th:first-child, .kc-table td:first-child { padding-left: 16px; }
+          .kc-table th:last-child, .kc-table td:last-child { padding-right: 16px; }
+        }
+        @media (max-width: 520px) {
+          .kc-course-head { flex-wrap: wrap; padding: 0 16px 14px 0; }
+          .kc-course-head > .kc-btn { margin-left: 16px; }
         }
       `}</style>
 
-      <div className="cl-container">
-        {statusMsg && (
-          <div className={`cl-status-alert ${statusMsg.type}`}>
-            <span>{statusMsg.type === "success" ? "✓" : "⚠️"}</span>
-            <span>{statusMsg.text}</span>
-          </div>
-        )}
-
-        {/* Filter and Search Controls */}
-        <div className="cl-controls">
-          <div className="cl-search-box">
-            <span>🔍</span>
+      <div className="kc-toolbar">
+        <div className="kc-filters" role="search">
+          <div className="kc-field search">
+            <label htmlFor="kc-search" className="kc-label">
+              Cari
+            </label>
             <input
-              type="text"
-              className="cl-search-input"
-              placeholder="Cari nama mata kuliah, tahun, atau kriteria..."
+              id="kc-search"
+              type="search"
+              className="kc-input"
+              placeholder="Nama mata kuliah, tahun, atau kriteria"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm("")}
-                style={{ background: "none", border: "none", color: "#636363", cursor: "pointer" }}
-              >
-                ✕
-              </button>
-            )}
           </div>
-
-          <div className="cl-filter-tabs">
-            <button
-              type="button"
-              className={`cl-tab-btn ${selectedPublishStatus === "all" ? "active" : ""}`}
-              onClick={() => setSelectedPublishStatus("all")}
+          <div className="kc-field">
+            <label htmlFor="kc-status" className="kc-label">
+              Status
+            </label>
+            <select
+              id="kc-status"
+              className="kc-select"
+              value={selectedPublishStatus}
+              onChange={(e) => setSelectedPublishStatus(e.target.value as "all" | "published" | "draft")}
             >
-              Semua ({courses.length})
-            </button>
-            <button
-              type="button"
-              className={`cl-tab-btn ${selectedPublishStatus === "published" ? "active" : ""}`}
-              onClick={() => setSelectedPublishStatus("published")}
-              style={{ color: selectedPublishStatus === "published" ? "#fff" : "#065f46" }}
+              <option value="all">Semua ({courses.length})</option>
+              <option value="published">Dipublikasikan ({publishedCount})</option>
+              <option value="draft">Draf ({courses.length - publishedCount})</option>
+            </select>
+          </div>
+          <div className="kc-field">
+            <label htmlFor="kc-tahun" className="kc-label">
+              Tahun
+            </label>
+            <select
+              id="kc-tahun"
+              className="kc-select"
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(e.target.value)}
             >
-              ✓ Dipublikasikan ({courses.filter((c) => c.is_published).length})
-            </button>
-            <button
-              type="button"
-              className={`cl-tab-btn ${selectedPublishStatus === "draft" ? "active" : ""}`}
-              onClick={() => setSelectedPublishStatus("draft")}
-              style={{ color: selectedPublishStatus === "draft" ? "#fff" : "#92400e" }}
-            >
-              🔒 Draft ({courses.filter((c) => !c.is_published).length})
-            </button>
-            <span style={{ color: "#6b6b6b", margin: "0 4px" }}>|</span>
-            <button
-              type="button"
-              className={`cl-tab-btn ${selectedYear === "all" ? "active" : ""}`}
-              onClick={() => setSelectedYear("all")}
-            >
-              Semua Tahun
-            </button>
-            {availableYears.map((yr) => (
-              <button
-                key={yr}
-                type="button"
-                className={`cl-tab-btn ${selectedYear === yr ? "active" : ""}`}
-                onClick={() => setSelectedYear(yr)}
-              >
-                {yr} ({courses.filter((c) => c.tahun === yr).length})
-              </button>
-            ))}
+              <option value="all">Semua tahun</option>
+              {availableYears.map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr} ({courses.filter((c) => c.tahun === yr).length})
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {/* Courses List */}
-        {filteredCourses.length === 0 ? (
-          <div className="cl-empty">
-            <p className="cl-empty-title">Tidak Ada Mata Kuliah yang Ditemukan</p>
-            <p className="cl-empty-sub">
-              {searchTerm || selectedYear !== "all"
-                ? "Coba ubah kata kunci pencarian atau filter tahun akademik."
-                : "Belum ada mata kuliah yang dibuat. Buat mata kuliah pertama Anda sekarang."}
-            </p>
-            <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
-              <Link
-                href="/admin/nilai/new"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  padding: "10px 20px",
-                  background: "#111",
-                  color: "#fff",
-                  borderRadius: "8px",
-                  textDecoration: "none",
-                  fontSize: "13px",
-                  fontWeight: 600,
-                }}
-              >
-                <span>+</span> Buat Nilai
-              </Link>
-              <Link
-                href="/admin/kuliah/new"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  padding: "10px 20px",
-                  background: "#f4f3ef",
-                  color: "#111",
-                  borderRadius: "8px",
-                  textDecoration: "none",
-                  fontSize: "13px",
-                  fontWeight: 600,
-                }}
-              >
-                <span>+</span> Buat Kuliah Baru
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className="cl-cards-list">
-            {filteredCourses.map((c) => {
-              const isExpanded = expandedCourseId === c.idkuliah
-              const is100 = c.totalBobot === 100
+        <div className="kc-page-actions">
+          <Link href="/admin/nilai/new" className="kc-btn">
+            Buat nilai
+          </Link>
+          <Link href="/admin/kuliah/new" className="kc-btn primary">
+            Buat mata kuliah
+          </Link>
+        </div>
+      </div>
 
-              return (
-                <div key={c.idkuliah} className="cl-card">
-                  <div className="cl-card-main" onClick={() => toggleExpand(c.idkuliah)}>
-                    <div className="cl-course-info">
-                      <div className="cl-course-title-row">
-                        <span className="cl-course-name">{c.matkul}</span>
-                        <span className="cl-course-year">{c.tahun}</span>
-                      </div>
+      <div className="kc-summary" aria-live="polite">
+        <span className="kc-summary-item">
+          <span className="kc-summary-val">{courses.length}</span>
+          mata kuliah
+        </span>
+        <span className="kc-summary-item published">
+          <span className="kc-summary-val">{publishedCount}</span>
+          dipublikasikan
+        </span>
+        <span className="kc-summary-item">
+          <span className="kc-summary-val">{completeWeightCount}</span>
+          bobot lengkap 100%
+        </span>
+        <span className="kc-summary-item">
+          <span className="kc-summary-val">{totalStudents}</span>
+          mahasiswa terdaftar
+        </span>
+      </div>
 
-                      <div className="cl-badges-row">
-                        <span
-                          className={`cl-badge ${c.is_published ? "published" : "draft"}`}
-                          title={
-                            c.is_published
-                              ? "Nilai kuliah ini telah dipublikasikan dan dapat dilihat oleh mahasiswa"
-                              : "Nilai kuliah ini masih draft dan belum bisa dilihat oleh mahasiswa"
-                          }
-                        >
-                          {c.is_published ? "✓ Dipublikasikan" : "🔒 Draft (Disembunyikan)"}
-                        </span>
-                        {c.totalCriteria > 0 ? (
-                          <span className={`cl-badge ${is100 ? "ok" : "warn"}`}>
-                            {is100 ? "✓ Bobot: 100%" : `⚠️ Bobot: ${c.totalBobot}%`}
-                          </span>
-                        ) : (
-                          <span className="cl-badge info">
-                            Belum ada nilai
-                          </span>
-                        )}
-                        {c.kunci_jawaban && (
-                          <span
-                            className="cl-badge"
-                            style={{
-                              background: "#fef3c7",
-                              color: "#92400e",
-                              border: "0.5px solid #fde68a",
-                              cursor: "pointer",
-                            }}
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setSelectedAnswerKeyCourse({ idkuliah: c.idkuliah, matkul: c.matkul, tahun: c.tahun, content: c.kunci_jawaban! })
-                            }}
-                            title="Klik untuk melihat kunci jawaban (.md)"
-                          >
-                            🔑 Kunci Jawaban
-                          </span>
-                        )}
-                        <span className="cl-badge info">
-                          📋 {c.totalCriteria} Kriteria Penilaian
-                        </span>
-                        <span className="cl-badge info">
-                          👥 {c.studentCount} Mahasiswa
-                        </span>
-                        {c.groupCount > 0 && (
-                          <span className="cl-badge info">
-                            🧩 {c.groupCount} Kelompok
-                          </span>
-                        )}
-                      </div>
-                    </div>
+      {statusMsg && (
+        <p className={`kc-alert ${statusMsg.type}`} role={statusMsg.type === "error" ? "alert" : "status"}>
+          {statusMsg.text}
+        </p>
+      )}
 
-                    <div className="cl-card-actions" onClick={(e) => e.stopPropagation()}>
+      {filteredCourses.length === 0 ? (
+        <div className="kc-empty">
+          {courses.length === 0 || !isFiltering ? (
+            <>
+              <p>Belum ada mata kuliah. Buat mata kuliah, lalu tambahkan kriteria penilaian dan nilai mahasiswa.</p>
+              <div className="kc-page-actions">
+                <Link href="/admin/kuliah/new" className="kc-btn primary">
+                  Buat mata kuliah
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>Tidak ada mata kuliah yang cocok dengan filter ini. Ubah kata pencarian, status, atau tahun.</p>
+              <div className="kc-page-actions">
+                <button
+                  type="button"
+                  className="kc-btn"
+                  onClick={() => {
+                    setSearchTerm("")
+                    setSelectedYear("all")
+                    setSelectedPublishStatus("all")
+                  }}
+                >
+                  Hapus filter
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      ) : (
+        <div className="kc-list">
+          {filteredCourses.map((c) => {
+            const isExpanded = expandedCourseId === c.idkuliah
+            const hasCriteria = c.totalCriteria > 0
+            const is100 = c.totalBobot === 100
+            const titleId = `kc-course-${c.idkuliah}`
+            const panelId = `kc-panel-${c.idkuliah}`
+
+            return (
+              <section key={c.idkuliah} className="kc-course" aria-labelledby={titleId}>
+                <div className="kc-course-head">
+                  <h2 className="kc-course-h">
+                    <button
+                      type="button"
+                      id={titleId}
+                      className="kc-course-row"
+                      aria-expanded={isExpanded}
+                      aria-controls={panelId}
+                      onClick={() => toggleExpand(c.idkuliah)}
+                    >
+                      <span className="kc-course-main">
+                        <span className="kc-course-title">{c.matkul}</span>
+                        <span className="kc-course-meta">
+                          <span>{c.tahun}</span>
+                          <span className={`kc-state ${c.is_published ? "published" : "draft"}`}>
+                            {c.is_published ? "Terlihat oleh mahasiswa" : "Draf, belum terlihat"}
+                          </span>
+                          {hasCriteria ? (
+                            <span className={is100 ? undefined : "kc-weight-off"}>
+                              {c.totalCriteria} kriteria, bobot {c.totalBobot}%
+                            </span>
+                          ) : (
+                            <span>Belum ada kriteria</span>
+                          )}
+                          <span>{c.studentCount} mahasiswa</span>
+                          {c.groupCount > 0 && <span>{c.groupCount} kelompok</span>}
+                        </span>
+                      </span>
+                      <svg className="kc-chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                  </h2>
+                  <Link
+                    href={hasCriteria ? `/admin/kuliah/${c.idkuliah}/nilai` : `/admin/nilai/new?idkuliah=${c.idkuliah}`}
+                    className="kc-btn sm"
+                  >
+                    {hasCriteria ? "Isi nilai" : "Buat nilai"}
+                  </Link>
+                </div>
+
+                {isExpanded && (
+                  <div id={panelId} className="kc-panel">
+                    <div className="kc-actions">
+                      <button
+                        type="button"
+                        className={`kc-btn sm ${c.is_published ? "" : "primary"}`}
+                        disabled={togglingPublishId === c.idkuliah}
+                        onClick={() => handleTogglePublish(c.idkuliah, c.is_published, c.matkul)}
+                      >
+                        {togglingPublishId === c.idkuliah
+                          ? "Menyimpan…"
+                          : c.is_published
+                          ? "Tarik publikasi"
+                          : "Publikasikan"}
+                      </button>
+                      <Link href={`/admin/kuliah/${c.idkuliah}/edit`} className="kc-link">
+                        Ubah kriteria dan bobot
+                      </Link>
                       {c.kunci_jawaban && (
                         <button
                           type="button"
-                          className="cl-action-btn"
-                          style={{ background: "#fef3c7", borderColor: "#fde68a", color: "#92400e" }}
-                          onClick={() => setSelectedAnswerKeyCourse({ idkuliah: c.idkuliah, matkul: c.matkul, tahun: c.tahun, content: c.kunci_jawaban! })}
-                          title="Lihat Kunci Jawaban Ujian (.md)"
+                          className="kc-link"
+                          onClick={() =>
+                            setSelectedAnswerKeyCourse({
+                              idkuliah: c.idkuliah,
+                              matkul: c.matkul,
+                              tahun: c.tahun,
+                              content: c.kunci_jawaban!,
+                            })
+                          }
                         >
-                          🔑 Kunci
+                          Lihat kunci jawaban
                         </button>
                       )}
-                      <Link
-                        href={
-                          c.totalCriteria > 0
-                            ? `/admin/kuliah/${c.idkuliah}/nilai`
-                            : `/admin/nilai/new?idkuliah=${c.idkuliah}`
-                        }
-                        className="cl-action-btn"
-                        style={{ background: "#111", color: "#fff", borderColor: "#111" }}
-                        title={
-                          c.totalCriteria > 0
-                            ? "Input nilai mahasiswa per kriteria"
-                            : "Buat kriteria & input nilai untuk mata kuliah ini"
-                        }
-                      >
-                        {c.totalCriteria > 0 ? "📝 Input Nilai" : "📝 Buat Nilai"}
+                      <Link href="/grade" className="kc-link">
+                        Rekap nilai
                       </Link>
                       <button
                         type="button"
-                        className={`cl-action-btn ${c.is_published ? "unpublish" : "publish"}`}
-                        disabled={togglingPublishId === c.idkuliah}
-                        onClick={() => handleTogglePublish(c.idkuliah, c.is_published, c.matkul)}
-                        title={
-                          c.is_published
-                            ? "Tarik publikasi nilai (sembunyikan nilai dari mahasiswa)"
-                            : "Publikasikan nilai ke mahasiswa yang terdaftar"
-                        }
-                      >
-                        {togglingPublishId === c.idkuliah
-                          ? "..."
-                          : c.is_published
-                          ? "🔒 Tarik Publikasi"
-                          : "🚀 Publikasikan"}
-                      </button>
-                      <Link
-                        href={`/admin/kuliah/${c.idkuliah}/edit`}
-                        className="cl-action-btn"
-                        title="Edit kriteria dan bobot kuliah ini"
-                      >
-                        ⚙️ Kriteria &amp; Bobot
-                      </Link>
-                      <Link
-                        href={`/grade`}
-                        className="cl-action-btn"
-                        title="Lihat rekap seluruh nilai"
-                      >
-                        📊 Rekap
-                      </Link>
-                      <button
-                        type="button"
-                        className="cl-action-btn delete"
+                        className="kc-link danger kc-push"
                         disabled={deletingId === c.idkuliah}
                         onClick={() => handleDelete(c.idkuliah, c.matkul)}
-                        title="Hapus mata kuliah ini"
                       >
-                        {deletingId === c.idkuliah ? "Menghapus..." : "🗑️ Hapus"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleExpand(c.idkuliah)}
-                        className="cl-action-btn"
-                        style={{ padding: "6px 8px" }}
-                        title="Lihat detail kriteria"
-                      >
-                        {isExpanded ? "▲" : "▼"}
+                        {deletingId === c.idkuliah ? "Menghapus…" : "Hapus mata kuliah"}
                       </button>
                     </div>
-                  </div>
 
-                  {/* Expanded Criteria Breakdown Panel */}
-                  {isExpanded && (
-                    <div className="cl-crit-panel">
-                      <div className="cl-crit-header">
-                        <span className="cl-crit-title">Rincian Kriteria &amp; Bobot Penilaian</span>
-                        <span style={{ fontSize: "12px", color: is100 ? "#1f6b45" : "#8a6200", fontWeight: 600 }}>
-                          Akumulasi Bobot: {c.totalBobot}% / 100% {is100 ? "✓" : "(Perlu Penyesuaian)"}
-                        </span>
-                      </div>
-
-                      {c.criteriaList.length === 0 ? (
-                        <p style={{ fontSize: "13px", color: "#666666", padding: "10px 0" }}>
-                          Belum ada kriteria penilaian yang tersimpan untuk mata kuliah ini.
-                        </p>
-                      ) : (
-                        <table className="cl-crit-table">
+                    {c.criteriaList.length === 0 ? (
+                      <p className="kc-panel-empty">
+                        Mata kuliah ini belum punya kriteria penilaian. Pilih Buat nilai untuk menambahkannya.
+                      </p>
+                    ) : (
+                      <div className="kc-table-wrap">
+                        <table className="kc-table">
+                          <caption className="kc-sr">
+                            Kriteria penilaian {c.matkul}
+                          </caption>
                           <thead>
                             <tr>
-                              <th style={{ width: "35px" }}>#</th>
-                              <th style={{ width: "30%" }}>Judul Kriteria</th>
-                              <th style={{ width: "55%" }}>Deskripsi / Rubrik Penilaian</th>
-                              <th style={{ width: "15%", textAlign: "right" }}>Bobot</th>
+                              <th scope="col">No.</th>
+                              <th scope="col">Kriteria</th>
+                              <th scope="col">Rubrik</th>
+                              <th scope="col" className="num">Bobot</th>
                             </tr>
                           </thead>
                           <tbody>
                             {c.criteriaList.map((crit, idx) => (
                               <tr key={idx}>
-                                <td style={{ fontWeight: 600, color: "#636363" }}>{idx + 1}</td>
-                                <td style={{ fontWeight: 500, color: "#111" }}>{crit.judulkriteria}</td>
-                                <td style={{ color: "#555" }}>{crit.kriteria}</td>
-                                <td style={{ textAlign: "right" }}>
-                                  <span className="cl-bobot-pill">{crit.bobot}%</span>
-                                </td>
+                                <td className="idx">{idx + 1}</td>
+                                <td className="name">{crit.judulkriteria}</td>
+                                <td className="desc">{crit.kriteria || "—"}</td>
+                                <td className="num">{crit.bobot}%</td>
                               </tr>
                             ))}
                           </tbody>
+                          <tfoot>
+                            <tr>
+                              <td />
+                              <td colSpan={2}>Total bobot</td>
+                              <td className={`num kc-total${is100 ? "" : " off"}`}>
+                                {c.totalBobot}%
+                                {!is100 && <span className="kc-total-note">harus 100%</span>}
+                              </td>
+                            </tr>
+                          </tfoot>
                         </table>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+            )
+          })}
+        </div>
+      )}
 
       <AnswerKeyModal
         isOpen={!!selectedAnswerKeyCourse}
