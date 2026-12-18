@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth"
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import { prisma } from "@/app/src/lib/prisma"
-import LogoutButton from "../dashboard/LogoutButton"
+import AppHeader from "@/app/src/components/AppHeader"
 import CourseCardCollapsible from "./CourseCardCollapsible"
 import { isAdminEmail } from "@/app/src/lib/admin"
 
@@ -97,267 +97,303 @@ export default async function AdminPage() {
   const { courseData, totalPending, totalAssignments, totalSubmitted } =
     await getAdminData()
 
-  const userInitial = session.user.email.charAt(0).toUpperCase()
+  const adminLinks = [
+    { href: "/admin", label: "Dashboard" },
+    { href: "/admin/evaluations", label: "Evaluations" },
+    { href: "/admin/kuliah", label: "Kelola Kuliah" },
+    { href: "/admin/final-grades", label: "Nilai Akhir" },
+    { href: "/admin/kelompok", label: "Penilaian Kelompok" },
+  ]
+
+  const pct = totalAssignments > 0 ? Math.round((totalSubmitted / totalAssignments) * 100) : 0
+  const coursesWaiting = courseData.filter((c) => c.pending.length > 0).length
+
+  let headline: string
+  if (totalPending > 0) {
+    headline =
+      totalPending === 1
+        ? "Satu mahasiswa belum mengirim evaluasi kelompok."
+        : `${totalPending} mahasiswa belum mengirim evaluasi kelompok.`
+  } else if (totalAssignments > 0) {
+    headline = "Semua mahasiswa sudah mengirim evaluasi kelompok."
+  } else {
+    headline = "Belum ada kelompok yang perlu dievaluasi."
+  }
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&display=swap');
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        @import url('https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600&family=Sora:wght@300;400;500;600&display=swap');
 
-        .ad-root { min-height: 100dvh; background: #f5f4f0; font-family: 'Sora', system-ui, sans-serif; color: #111; }
+        .ad-root {
+          --wine: #7A2340;
+          --wine-deep: #611B33;
+          --ink: #2B2522;
+          --ink-soft: #645A55;
+          --line: #E2DEDC;
+          --line-strong: #CFC8C3;
+          --ground: #F2F1F0;
+          --paper: #FFFFFF;
+          --blue: #0A6FB0;
+          --green: #1F6B45;
+          --red: #B42318;
 
-        .ad-topbar {
-          background: #fff;
-          border-bottom: 0.5px solid rgba(0,0,0,0.08);
-          padding: 0 40px;
-          height: 56px;
+          min-height: 100dvh;
+          background: var(--ground);
+          color: var(--ink);
+          font-family: 'Sora', system-ui, sans-serif;
+        }
+        .ad-root *, .ad-root *::before, .ad-root *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        .ad-root :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+
+        /* Admin section tabs, under the shared wine header */
+        .ad-tabs { background: var(--paper); border-bottom: 1px solid var(--line); }
+        .ad-tabs-in { display: flex; gap: 28px; padding: 0 40px; overflow-x: auto; scrollbar-width: none; }
+        .ad-tab {
+          flex-shrink: 0;
+          font-size: 14px;
+          color: var(--ink-soft);
+          text-decoration: none;
+          padding: 15px 0 13px;
+          border-bottom: 2px solid transparent;
+        }
+        .ad-tab:hover { color: var(--ink); }
+        .ad-tab[aria-current="page"] { color: var(--wine); font-weight: 600; border-bottom-color: var(--wine); }
+        .ad-root .ad-tab:focus-visible { outline-offset: -3px; }
+
+        .ad-body { max-width: 1120px; padding: 56px 40px 96px; }
+
+        /* Status: the one loud thing on the page, as on the student dashboard */
+        .ad-status { max-width: 720px; margin-bottom: 56px; }
+        .ad-hello { font-size: 15px; color: var(--ink-soft); margin-bottom: 12px; }
+        .ad-headline {
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: clamp(30px, 4.4vw, 44px);
+          line-height: 1.12;
+          letter-spacing: -0.01em;
+          text-wrap: balance;
+        }
+        .ad-meter { margin-top: 28px; max-width: 420px; }
+        .ad-meter-track { height: 8px; border-radius: 2px; background: var(--line-strong); overflow: hidden; }
+        .ad-meter-fill { height: 100%; background: var(--wine); }
+        .ad-meter-text { font-size: 13px; color: var(--ink-soft); margin-top: 10px; font-variant-numeric: tabular-nums; }
+
+        .ad-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+        .ad-btn {
+          display: inline-block;
+          font-size: 15px;
+          font-weight: 500;
+          text-decoration: none;
+          padding: 12px 20px;
+          border-radius: 6px;
+          border: 1px solid transparent;
+        }
+        .ad-root .ad-btn.primary { background: var(--wine); color: #fff; }
+        .ad-root .ad-btn.primary:hover { background: var(--wine-deep); }
+        .ad-root .ad-btn.secondary { background: var(--paper); color: var(--ink); border-color: var(--line-strong); }
+        .ad-root .ad-btn.secondary:hover { border-color: var(--ink-soft); }
+
+        /* Per-course sheet */
+        .ad-sheet-head {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 8px 16px;
+          flex-wrap: wrap;
+          margin-bottom: 16px;
+        }
+        .ad-h2 { font-family: 'Spectral', Georgia, serif; font-weight: 600; font-size: 26px; line-height: 1.2; }
+        .ad-sheet-note { font-size: 14px; color: var(--ink-soft); }
+
+        .ad-list { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+        .ad-course + .ad-course { border-top: 1px solid var(--line); }
+        .ad-course-h { font: inherit; }
+        .ad-course-row {
+          width: 100%;
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          position: sticky;
-          top: 0;
-          z-index: 10;
+          gap: 20px;
+          font: inherit;
+          color: inherit;
+          text-align: left;
+          background: none;
+          border: none;
+          padding: 18px 24px;
+          cursor: pointer;
         }
-        .ad-wordmark { font-family: 'Sora', system-ui, sans-serif; font-size: 19px; color: #111; letter-spacing: -0.3px; text-decoration: none; }
-        .ad-nav { display: flex; align-items: center; gap: 20px; }
-        .ad-nav-link { font-size: 13px; color: #666; text-decoration: none; transition: color 0.15s; }
-        .ad-nav-link:hover { color: #111; }
-        .ad-nav-link.active { color: #111; font-weight: 600; }
+        .ad-course-row:hover { background: #FBFAFA; }
+        .ad-course:first-child .ad-course-row { border-radius: 8px 8px 0 0; }
+        .ad-course:last-child .ad-course-row[aria-expanded="false"] { border-radius: 0 0 8px 8px; }
+        .ad-root .ad-course-row:focus-visible { outline-offset: -3px; }
+        .ad-course-main { flex: 1; min-width: 0; }
+        .ad-course-title {
+          display: block;
+          font-family: 'Spectral', Georgia, serif;
+          font-weight: 600;
+          font-size: 20px;
+          line-height: 1.25;
+        }
+        .ad-course-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: 13px; color: var(--ink-soft); }
+        .ad-state { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+        .ad-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+        .ad-state.done { color: var(--green); }
+        .ad-state.waiting { color: var(--wine); }
+        .ad-course-bar { flex-shrink: 0; width: 96px; }
+        .ad-course-bar .ad-meter-track { height: 6px; }
+        .ad-course-bar span { display: block; font-size: 12px; color: var(--ink-soft); margin-top: 6px; text-align: right; font-variant-numeric: tabular-nums; }
+        .ad-chev { flex-shrink: 0; color: var(--ink-soft); transition: transform .15s; }
+        .ad-course-row[aria-expanded="true"] .ad-chev { transform: rotate(180deg); }
 
-        .ad-user { display: flex; align-items: center; gap: 10px; }
-        .ad-avatar { width: 30px; height: 30px; border-radius: 50%; background: #141414; color: #efefef; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .ad-email { font-size: 13px; color: #666666; }
-
-        .ad-body { max-width: 860px; margin: 0 auto; padding: 48px 40px 80px; }
-
-        .ad-title { font-family: 'Sora', system-ui, sans-serif; font-size: 30px; font-weight: 600; color: #111; margin-bottom: 4px; }
-        .ad-subtitle { font-size: 14px; color: #6b6b6b; font-weight: 300; margin-bottom: 36px; }
-
-        .stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 40px; }
-
-        .stat-card { background: #fff; border: 0.5px solid rgba(0,0,0,0.07); border-radius: 12px; padding: 24px 26px 22px; }
-        .stat-label { font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: #6b6b6b; margin-bottom: 14px; }
-        .stat-value { font-family: 'Sora', system-ui, sans-serif; font-size: 48px; line-height: 1; margin-bottom: 6px; }
-        .stat-value.neutral  { color: #111; }
-        .stat-value.positive { color: #1f6b45; }
-        .stat-value.warning  { color: #a05a00; }
-        .stat-sub { font-size: 13px; color: #6b6b6b; font-weight: 300; }
-        .stat-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: middle; position: relative; top: -1px; }
-        .dot-positive { background: #2d8a5e; }
-        .dot-warning  { background: #c97d10; }
-
-        .ad-section-title { font-size: 12px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: #6b6b6b; margin-bottom: 14px; }
-
-        .course-list { display: flex; flex-direction: column; gap: 12px; }
-
-        .course-card { background: #fff; border: 0.5px solid rgba(0,0,0,0.07); border-radius: 12px; overflow: hidden; }
-
-        .course-header { padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; transition: background-color 0.15s ease; }
-        .course-header:hover { background-color: rgba(0,0,0,0.02); }
-        .course-info { display: flex; flex-direction: column; gap: 3px; }
-        .course-name { font-size: 15px; font-weight: 500; color: #111; }
-        .course-year { font-size: 12px; color: #6b6b6b; font-weight: 300; }
-
-        .course-stats { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-
-        .progress-wrap { display: flex; align-items: center; gap: 8px; }
-        .progress-bar { width: 80px; height: 5px; background: #f0f0f0; border-radius: 99px; overflow: hidden; }
-        .progress-fill { height: 100%; border-radius: 99px; background: #2d8a5e; }
-        .progress-text { font-size: 12px; color: #666666; white-space: nowrap; }
-
-        .badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          font-size: 11px;
+        /* Students in a course */
+        .ad-table-wrap { overflow-x: auto; border-top: 1px solid var(--line); }
+        .ad-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .ad-table th {
+          text-align: left;
+          font-size: 12px;
           font-weight: 500;
-          padding: 4px 10px;
-          border-radius: 20px;
+          color: var(--ink-soft);
+          padding: 10px 12px 8px;
+          border-bottom: 1px solid var(--line);
           white-space: nowrap;
         }
-        .badge-ok      { background: #f0faf5; color: #2d6e4e; border: 0.5px solid #a8d8bc; }
-        .badge-pending { background: #fdf8ee; color: #8a6200; border: 0.5px solid #e8d08a; }
-        .badge-dot { width: 6px; height: 6px; border-radius: 50%; }
-        .badge-ok .badge-dot      { background: #2d8a5e; }
-        .badge-pending .badge-dot { background: #c97d10; }
-
-        .student-list { border-top: 0.5px solid rgba(0,0,0,0.06); }
-
-        .student-row {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 11px 22px;
-          border-bottom: 0.5px solid rgba(0,0,0,0.04);
-          gap: 12px;
-        }
-        .student-row:last-child { border-bottom: none; }
-
-        .student-left { display: flex; align-items: center; gap: 10px; }
-        .student-avatar { width: 26px; height: 26px; border-radius: 50%; background: #f0ede8; color: #636363; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .student-nama { font-size: 13px; font-weight: 500; color: #333; }
-        .student-email { font-size: 12px; color: #6b6b6b; font-weight: 300; }
-        .student-nrp { font-size: 11px; color: #6b6b6b; font-family: monospace; }
-
-        .ad-all-done { text-align: center; padding: 60px 24px; color: #6b6b6b; font-size: 14px; font-weight: 300; }
-
-        .ad-logout {
-          font-family: 'Sora', system-ui, sans-serif;
+        .ad-table td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+        .ad-table tbody tr:last-child td { border-bottom: none; }
+        .ad-table tbody tr:hover td { background: #FBFAFA; }
+        .ad-table th:first-child, .ad-table td:first-child { padding-left: 24px; }
+        .ad-table th:last-child, .ad-table td:last-child { padding-right: 24px; }
+        .ad-student { min-width: 200px; }
+        .ad-student-name { display: block; font-weight: 500; line-height: 1.35; }
+        .ad-student-nrp { display: block; font-size: 12px; color: var(--ink-soft); margin-top: 2px; font-variant-numeric: tabular-nums; }
+        .ad-email { color: var(--ink-soft); font-size: 13px; white-space: nowrap; }
+        .ad-muted { color: var(--ink-soft); font-size: 13px; }
+        .ad-row-actions { display: flex; justify-content: flex-end; gap: 14px; white-space: nowrap; }
+        .ad-link {
+          font: inherit;
           font-size: 13px;
-          color: #666666;
+          font-weight: 500;
+          color: var(--wine);
           background: none;
-          border: 0.5px solid rgba(0,0,0,0.12);
-          border-radius: 6px;
-          padding: 5px 12px;
+          border: none;
+          padding: 2px 0;
           cursor: pointer;
-          transition: color 0.15s, border-color 0.15s;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+          text-decoration-color: rgba(122, 35, 64, .3);
+          white-space: nowrap;
         }
-        .ad-logout:hover { color: #111; border-color: rgba(0,0,0,0.3); }
+        .ad-link:hover { text-decoration-color: var(--wine); }
+        .ad-link:disabled { color: var(--ink-soft); text-decoration: none; cursor: not-allowed; }
+        .ad-course-empty { padding: 4px 24px 20px; font-size: 14px; color: var(--ink-soft); }
 
-        @media (max-width: 640px) {
-          .ad-body { padding: 28px 20px 60px; }
-          .ad-topbar { padding: 0 20px; }
-          .ad-email { display: none; }
-          .stat-grid { grid-template-columns: 1fr; }
-          .progress-wrap { display: none; }
-          .student-email { display: none; }
+        .ad-empty {
+          background: var(--paper);
+          border: 1px solid var(--line);
+          border-radius: 8px;
+          padding: 28px 24px;
+          font-size: 15px;
+          line-height: 1.6;
+          color: var(--ink-soft);
+        }
+
+        @media (prefers-reduced-motion: reduce) { .ad-chev { transition: none; } }
+
+        @media (max-width: 768px) {
+          .ad-tabs-in { padding: 0 16px; gap: 22px; }
+          .ad-body { padding: 36px 16px 64px; }
+          .ad-status { margin-bottom: 44px; }
+          .ad-course-row { padding: 16px; gap: 12px; }
+          .ad-course-bar { display: none; }
+          .ad-table th:first-child, .ad-table td:first-child { padding-left: 16px; }
+          .ad-table th:last-child, .ad-table td:last-child { padding-right: 16px; }
+          .ad-course-empty { padding: 4px 16px 18px; }
         }
       `}</style>
 
       <div className="ad-root">
-        <header className="ad-topbar">
-          <Link href="/dashboard" className="ad-wordmark">evaluations</Link>
-          <nav className="ad-nav">
-            <Link href="/admin" className="ad-nav-link active">
-              Dashboard
-            </Link>
-            <Link href="/admin/evaluations" className="ad-nav-link">
-              Evaluations
-            </Link>
-            <Link href="/admin/kuliah" className="ad-nav-link">
-              Kelola Kuliah
-            </Link>
-            <Link href="/admin/final-grades" className="ad-nav-link">
-              Nilai Akhir
-            </Link>
-            <Link href="/admin/kelompok" className="ad-nav-link">
-              Penilaian Kelompok
-            </Link>
-          </nav>
-          <div className="ad-user">
-            <span className="ad-email">{session.user.email}</span>
-            <div className="ad-avatar">{userInitial}</div>
-            <LogoutButton className="ad-logout" />
+        <AppHeader email={session.user.email} isAdmin />
+        <nav className="ad-tabs" aria-label="Menu admin">
+          <div className="ad-tabs-in">
+            {adminLinks.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="ad-tab"
+                aria-current={l.href === "/admin" ? "page" : undefined}
+              >
+                {l.label}
+              </Link>
+            ))}
           </div>
-        </header>
+        </nav>
 
-        <div className="ad-body">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "4px" }}>
-            <h1 className="ad-title">Admin &amp; Dosen</h1>
-            <Link
-              href="/admin/kuliah/new"
-              style={{
-                fontSize: "13px",
-                color: "#fff",
-                background: "#111",
-                border: "none",
-                borderRadius: "8px",
-                padding: "8px 16px",
-                textDecoration: "none",
-                fontWeight: "600",
-                whiteSpace: "nowrap",
-                cursor: "pointer",
-                boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
-              }}
-            >
-              + Buat Kuliah Baru (100%)
-            </Link>
-          </div>
-          <p className="ad-subtitle">Status pengumpulan evaluasi di semua mata kuliah, kriteria penilaian, dan mahasiswa.</p>
+        <main className="ad-body">
+          <section className="ad-status" aria-labelledby="ad-headline">
+            <p className="ad-hello">Evaluasi kelompok di semua mata kuliah</p>
+            <h1 id="ad-headline" className="ad-headline">
+              {headline}
+            </h1>
 
-          {/* Quick Access Grid */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "12px", marginBottom: "36px" }}>
-            <div style={{ padding: "20px", background: "#fff", borderRadius: "12px", border: "0.5px solid rgba(0,0,0,0.08)" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <div>
-                  <div style={{ fontSize: "15px", fontWeight: "600", color: "#111", marginBottom: "4px" }}>Kelola Kuliah &amp; Kriteria</div>
-                  <div style={{ fontSize: "13px", color: "#636363", fontWeight: "300" }}>Buat kuliah baru dengan kriteria &amp; bobot 100%</div>
+            {totalAssignments > 0 && (
+              <div className="ad-meter">
+                <div
+                  className="ad-meter-track"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={totalAssignments}
+                  aria-valuenow={totalSubmitted}
+                  aria-label="Evaluasi kelompok terkirim"
+                >
+                  <div className="ad-meter-fill" style={{ width: `${pct}%` }} />
                 </div>
-                <Link href="/admin/kuliah" style={{ fontSize: "12px", color: "#fff", background: "#111", border: "none", borderRadius: "6px", padding: "7px 14px", textDecoration: "none", fontWeight: "500", whiteSpace: "nowrap" }}>
-                  Kelola →
-                </Link>
+                <p className="ad-meter-text">
+                  {totalSubmitted} dari {totalAssignments} evaluasi terkirim
+                  {coursesWaiting > 0 && `, ${coursesWaiting} mata kuliah masih menunggu`}
+                </p>
               </div>
+            )}
+
+            <div className="ad-actions">
+              <Link href="/admin/evaluations" className="ad-btn primary">
+                Pantau evaluasi per kelompok
+              </Link>
+              <Link href="/admin/kuliah/new" className="ad-btn secondary">
+                Buat mata kuliah
+              </Link>
+            </div>
+          </section>
+
+          <section aria-labelledby="ad-courses">
+            <div className="ad-sheet-head">
+              <h2 id="ad-courses" className="ad-h2">
+                Per mata kuliah
+              </h2>
+              {courseData.length > 0 && (
+                <p className="ad-sheet-note">Mata kuliah yang masih menunggu terbuka otomatis.</p>
+              )}
             </div>
 
-            <div style={{ padding: "20px", background: "#fff", borderRadius: "12px", border: "0.5px solid rgba(0,0,0,0.08)" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <div>
-                  <div style={{ fontSize: "15px", fontWeight: "600", color: "#111", marginBottom: "4px" }}>Pemantau Evaluasi Rekan</div>
-                  <div style={{ fontSize: "13px", color: "#636363", fontWeight: "300" }}>Lihat status kelengkapan per kelompok &amp; anggota</div>
-                </div>
-                <Link href="/admin/evaluations" style={{ fontSize: "12px", color: "#fff", background: "#111", border: "none", borderRadius: "6px", padding: "7px 14px", textDecoration: "none", fontWeight: "500", whiteSpace: "nowrap" }}>
-                  Buka Pemantau →
-                </Link>
+            {courseData.length === 0 ? (
+              <p className="ad-empty">
+                Belum ada mata kuliah. Buat mata kuliah di Kelola Kuliah, lalu bentuk kelompoknya.
+              </p>
+            ) : (
+              <div className="ad-list">
+                {courseData.map((course) => (
+                  <CourseCardCollapsible
+                    key={course.idkuliah}
+                    idkuliah={course.idkuliah}
+                    matkul={course.matkul}
+                    tahun={course.tahun}
+                    total={course.total}
+                    submitted={course.submitted}
+                    allMembers={course.allMembers}
+                  />
+                ))}
               </div>
-            </div>
-          </div>
-
-          {/* Penilaian Kelompok */}
-          <div style={{ padding: "20px", background: "#fff", borderRadius: "12px", border: "0.5px solid rgba(0,0,0,0.08)", marginBottom: "36px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-            <div>
-              <div style={{ fontSize: "15px", fontWeight: "600", color: "#111", marginBottom: "4px" }}>Penilaian Kelompok</div>
-              <div style={{ fontSize: "13px", color: "#636363", fontWeight: "300" }}>Kelompok, kriteria kelompok &amp; individu, nilai total per mahasiswa</div>
-            </div>
-            <Link href="/admin/kelompok" style={{ fontSize: "12px", color: "#fff", background: "#111", border: "none", borderRadius: "6px", padding: "7px 14px", textDecoration: "none", fontWeight: "500", whiteSpace: "nowrap" }}>
-              Buka →
-            </Link>
-          </div>
-
-          <div className="stat-grid">
-            <div className="stat-card">
-              <p className="stat-label">Total penugasan</p>
-              <p className="stat-value neutral">{totalAssignments}</p>
-              <p className="stat-sub">pasangan mahasiswa × mata kuliah</p>
-            </div>
-            <div className="stat-card">
-              <p className="stat-label">Terkirim</p>
-              <p className="stat-value positive">{totalSubmitted}</p>
-              <p className="stat-sub">
-                <span className="stat-dot dot-positive" />
-                evaluasi selesai
-              </p>
-            </div>
-            <div className="stat-card">
-              <p className="stat-label">Belum dikirim</p>
-              <p className="stat-value warning">{totalPending}</p>
-              <p className="stat-sub">
-                <span className="stat-dot dot-warning" />
-                evaluasi menunggu
-              </p>
-            </div>
-          </div>
-
-          <p className="ad-section-title">Menunggu per mata kuliah</p>
-
-          {courseData.length === 0 ? (
-            <p className="ad-all-done">Belum ada mata kuliah.</p>
-          ) : (
-            <div className="course-list">
-              {courseData.map((course) => (
-                <CourseCardCollapsible
-                  key={course.idkuliah}
-                  idkuliah={course.idkuliah}
-                  matkul={course.matkul}
-                  tahun={course.tahun}
-                  total={course.total}
-                  submitted={course.submitted}
-                  allMembers={course.allMembers}
-                />
-              ))}
-            </div>
-          )}
-        </div>
+            )}
+          </section>
+        </main>
       </div>
     </>
   )

@@ -15,20 +15,7 @@ export default function ImpersonateButton({ email, nama }: ImpersonateButtonProp
   // Don't show button if email is not available
   if (!email || email === "—") {
     return (
-      <button
-        disabled
-        style={{
-          fontSize: 11,
-          color: "#6b6b6b",
-          border: "0.5px solid rgba(0,0,0,0.12)",
-          borderRadius: 5,
-          padding: "3px 8px",
-          whiteSpace: "nowrap",
-          background: "none",
-          cursor: "not-allowed",
-        }}
-        title="Email pengguna ini tidak tersedia"
-      >
+      <button type="button" className="ad-link" disabled title="Email mahasiswa ini tidak tersedia">
         Tanpa email
       </button>
     )
@@ -62,20 +49,11 @@ export default function ImpersonateButton({ email, nama }: ImpersonateButtonProp
 
   return (
     <button
+      type="button"
+      className="ad-link"
       onClick={handleImpersonate}
       disabled={loading}
-      style={{
-        fontSize: 11,
-        color: loading ? "#999" : "#555",
-        border: "0.5px solid rgba(0,0,0,0.12)",
-        borderRadius: 5,
-        padding: "3px 8px",
-        whiteSpace: "nowrap",
-        background: "none",
-        cursor: loading ? "not-allowed" : "pointer",
-        transition: "all 0.15s",
-      }}
-      title={`Lihat sebagai ${nama}`}
+      title={`Buka aplikasi sebagai ${nama}`}
     >
       {loading ? "Membuka…" : "Lihat sebagai"}
     </button>

@@ -29,131 +29,115 @@ export default function CourseCardCollapsible({
   submitted,
   allMembers,
 }: CourseCardProps) {
-  const [isExpanded, setIsExpanded] = useState(true)
-
-  const pct = total > 0 ? Math.round((submitted / total) * 100) : 100
   const pendingCount = allMembers.filter((s) => s.inGroup && !s.submitted).length
   const allDone = pendingCount === 0
+  // Courses that still wait on someone start open; finished ones stay out of the way.
+  const [isExpanded, setIsExpanded] = useState(!allDone)
+
+  const pct = total > 0 ? Math.round((submitted / total) * 100) : 100
+  const titleId = `ad-course-${idkuliah}`
+  const panelId = `ad-panel-${idkuliah}`
+
+  // Students who still owe an evaluation first, then the rest by name.
+  const rows = [...allMembers].sort((a, b) => {
+    const rank = (s: Student) => (s.inGroup && !s.submitted ? 0 : s.inGroup ? 1 : 2)
+    return rank(a) - rank(b) || (a.nama || a.nrp).localeCompare(b.nama || b.nrp, 'id')
+  })
 
   return (
-    <div className="course-card">
-      <div
-        className="course-header"
-        onClick={() => setIsExpanded(!isExpanded)}
-        style={{ cursor: 'pointer' }}
-      >
-        <div className="course-info">
-          <span className="course-name">{matkul}</span>
-          <span className="course-year">{tahun}</span>
-        </div>
-        <div className="course-stats">
-          <div className="progress-wrap">
-            <div className="progress-bar">
-              <div className="progress-fill" style={{ width: `${pct}%` }} />
-            </div>
-            <span className="progress-text">
-              {submitted}/{total}
+    <section className="ad-course" aria-labelledby={titleId}>
+      <h3 className="ad-course-h">
+        <button
+          type="button"
+          id={titleId}
+          className="ad-course-row"
+          aria-expanded={isExpanded}
+          aria-controls={panelId}
+          onClick={() => setIsExpanded(!isExpanded)}
+        >
+          <span className="ad-course-main">
+            <span className="ad-course-title">{matkul}</span>
+            <span className="ad-course-meta">
+              <span>{tahun}</span>
+              {total > 0 ? (
+                <span className={`ad-state ${allDone ? 'done' : 'waiting'}`}>
+                  {allDone ? 'Semua sudah mengirim' : `${pendingCount} belum mengirim`}
+                </span>
+              ) : (
+                <span>Belum ada kelompok</span>
+              )}
+              <span>{allMembers.length} mahasiswa</span>
             </span>
-          </div>
-          {allDone ? (
-            <span className="badge badge-ok">
-              <span className="badge-dot" />
-              All done
-            </span>
-          ) : (
-            <span className="badge badge-pending">
-              <span className="badge-dot" />
-              {pendingCount} pending
+          </span>
+          {total > 0 && (
+            <span className="ad-course-bar" aria-hidden="true">
+              <span className="ad-meter-track" style={{ display: 'block' }}>
+                <span className="ad-meter-fill" style={{ display: 'block', width: `${pct}%` }} />
+              </span>
+              <span>
+                {submitted}/{total}
+              </span>
             </span>
           )}
-          <span
-            className="collapse-indicator"
-            style={{
-              transform: isExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
-              transition: 'transform 0.2s ease',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '20px',
-              height: '20px',
-              flexShrink: 0,
-            }}
-          >
-            ▼
-          </span>
-        </div>
-      </div>
+          <svg className="ad-chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </h3>
 
       {isExpanded && (
-        <div className="student-list">
-          {allMembers.map((student) => (
-            <div key={student.nrp} className="student-row">
-              <div className="student-left">
-                <div className="student-avatar">
-                  {(student.nama || student.nrp).charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <p className="student-nama">{student.nama || student.nrp}</p>
-                  <p className="student-email">{student.email}</p>
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span className="student-nrp">{student.nrp}</span>
-                {student.inGroup && (
-                  <>
-                    {student.submitted ? (
-                      <span
-                        className="badge badge-ok"
-                        style={{ fontSize: 11, padding: '2px 8px' }}
-                      >
-                        <span className="badge-dot" />
-                        Submitted
-                      </span>
-                    ) : (
-                      <span
-                        className="badge badge-pending"
-                        style={{ fontSize: 11, padding: '2px 8px' }}
-                      >
-                        <span className="badge-dot" />
-                        Pending
-                      </span>
-                    )}
-                  </>
-                )}
-                <ImpersonateButton email={student.email} nama={student.nama} />
-                <Link
-                  href={`/dashboard?viewAs=${student.nrp}`}
-                  style={{
-                    fontSize: 11,
-                    color: '#636363',
-                    border: '0.5px solid rgba(0,0,0,0.12)',
-                    borderRadius: 5,
-                    padding: '3px 8px',
-                    textDecoration: 'none',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  View dashboard
-                </Link>
-                <Link
-                  href={`/grade?viewAs=${student.nrp}`}
-                  style={{
-                    fontSize: 11,
-                    color: '#636363',
-                    border: '0.5px solid rgba(0,0,0,0.12)',
-                    borderRadius: 5,
-                    padding: '3px 8px',
-                    textDecoration: 'none',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  View grades
-                </Link>
-              </div>
+        <div id={panelId}>
+          {rows.length === 0 ? (
+            <p className="ad-course-empty">Belum ada mahasiswa di mata kuliah ini.</p>
+          ) : (
+            <div className="ad-table-wrap">
+              <table className="ad-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Mahasiswa</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Evaluasi</th>
+                    <th scope="col">
+                      <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Aksi</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((student) => (
+                    <tr key={student.nrp}>
+                      <td className="ad-student">
+                        <span className="ad-student-name">{student.nama || student.nrp}</span>
+                        <span className="ad-student-nrp">{student.nrp}</span>
+                      </td>
+                      <td className="ad-email">{student.email}</td>
+                      <td>
+                        {!student.inGroup ? (
+                          <span className="ad-muted">Tidak dalam kelompok</span>
+                        ) : student.submitted ? (
+                          <span className="ad-state done">Terkirim</span>
+                        ) : (
+                          <span className="ad-state waiting">Belum mengirim</span>
+                        )}
+                      </td>
+                      <td>
+                        <div className="ad-row-actions">
+                          <ImpersonateButton email={student.email} nama={student.nama} />
+                          <Link href={`/dashboard?viewAs=${student.nrp}`} className="ad-link">
+                            Dasbor
+                          </Link>
+                          <Link href={`/grade?viewAs=${student.nrp}`} className="ad-link">
+                            Nilai
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ))}
+          )}
         </div>
       )}
-    </div>
+    </section>
   )
 }
